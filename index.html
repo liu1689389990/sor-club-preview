@@ -7,23 +7,13 @@
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
-  body{
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
-    background:#e6e9ed;display:flex;align-items:center;justify-content:center;overflow:hidden;
-  }
-  .phone{
-    width:390px;max-width:100vw;flex:none;min-width:0;height:min(735px,100vh);background:#fff;position:relative;overflow:hidden;
-    display:flex;flex-direction:column;box-shadow:0 12px 48px rgba(0,0,0,.16);
-  }
-  @media (min-width:430px) and (min-height:880px){ .phone{border-radius:28px;border:6px solid #22262c} }
-  .nav{
-    height:44px;flex:none;background:#f7f7f7;display:flex;align-items:center;justify-content:center;
-    position:relative;font-size:16px;color:#1b1f24;
-  }
-  .capsule{
-    position:absolute;right:10px;top:8px;width:104px;height:28px;border:1px solid #dcdfe3;border-radius:14px;
-    background:rgba(255,255,255,.95);display:flex;align-items:center;color:#222;font-size:14px;
-  }
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#e6e9ed;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .phone{width:390px;max-width:100vw;flex:none;min-width:0;height:min(713px,100vh);background:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 48px rgba(0,0,0,.16)}
+  @media (min-width:430px) and (min-height:780px){ .phone{border-radius:28px;border:6px solid #22262c} }
+  .nav{height:44px;flex:none;background:#f7f7f7;display:flex;align-items:center;justify-content:center;position:relative;font-size:16px;color:#1b1f24}
+  .nav .back{position:absolute;left:14px;top:6px;border:0;background:none;font-size:26px;line-height:30px;color:#1b1f24;cursor:pointer;display:none}
+  .nav .back.show{display:block}
+  .capsule{position:absolute;right:10px;top:8px;width:104px;height:28px;border:1px solid #dcdfe3;border-radius:14px;background:rgba(255,255,255,.95);display:flex;align-items:center;color:#222;font-size:14px}
   .capsule span{flex:1;text-align:center}
   .capsule span+span{border-left:1px solid #dcdfe3}
   .capsule span:first-child{letter-spacing:2px}
@@ -33,42 +23,52 @@
   .brand-logo{height:48px;width:auto;display:block}
   .hamburger{width:30px;height:26px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;border:0;background:none;padding:0}
   .hamburger i{display:block;height:4px;border-radius:1px;background:#1b1f24}
-  .hero{width:100%;position:relative;line-height:0;background:#0d5c8a}
-  .hero-img{width:100%;display:block}
-  .hit{position:absolute;cursor:pointer;border:0;background:transparent;padding:0}
-  .hit-detail{left:36%;top:80%;width:29%;height:7.5%}
+  .carousel{height:547px;position:relative;overflow:hidden;background:#0d5c8a;touch-action:pan-y}
+  .track{display:flex;height:100%;transition:transform .35s ease;cursor:grab}
+  .track.dragging{transition:none}
+  .slide{width:390px;flex:none;height:547px;position:relative}
+  .slide img{width:100%;height:100%;display:block;object-fit:cover}
+  .hit{position:absolute;border:0;background:transparent;padding:0;cursor:pointer}
+  .hit-detail{left:36%;top:81.5%;width:29%;height:7.5%}
   .hit-rail{left:88%;width:11%;height:6.5%}
-  .hit-rail.r1{top:33%}
-  .hit-rail.r2{top:43%}
-  .hit-rail.r3{top:53%}
-  .hit-rail.r4{top:63%}
+  .hit-rail.r1{top:33%}.hit-rail.r2{top:43%}.hit-rail.r3{top:53%}.hit-rail.r4{top:63%}
   .tabbar{height:58px;flex:none;background:#fff;border-top:1px solid #e8ecf0;display:flex}
-  .tabbar button{
-    flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-    color:#4a535c;font-size:14px;cursor:pointer;
-  }
+  .tabbar button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#4a535c;font-size:14px;cursor:pointer}
   .tabbar button.on{color:#1b1f24}
   .tabbar img{width:34px;height:34px;object-fit:contain}
-  .back-btn{position:absolute;left:14px;top:6px;border:0;background:rgba(255,255,255,.85);width:32px;height:32px;border-radius:50%;font-size:22px;line-height:28px;color:#333;cursor:pointer;z-index:2}
-  .page-simple{padding:24px 16px;text-align:center;color:#1b1f24}
-  .page-simple img{width:64px;height:64px;display:block;margin:60px auto 16px}
-  .page-simple h2{font-size:18px;font-weight:500}
-  .menu-mask{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:20;display:none}
-  .menu-mask.open{display:block}
-  .menu-panel{
-    position:absolute;top:0;right:0;bottom:0;width:220px;background:#fff;z-index:21;transform:translateX(100%);transition:transform .2s;
-    box-shadow:-4px 0 20px rgba(0,0,0,.12);
-  }
-  .menu-panel.open{transform:translateX(0)}
-  .menu-item{padding:18px 22px;border-bottom:1px solid #f0f0f0;font-size:15px;cursor:pointer}
+  /* 菜单 */
+  .menu{position:absolute;inset:44px 0 0;background:#fff;z-index:20;display:none;overflow-y:auto}
+  .menu.open{display:block}
+  .menu-head{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+  .menu-close{width:30px;height:30px;border:0;background:none;font-size:30px;line-height:26px;color:#1b1f24;cursor:pointer}
+  .menu-row{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;font-size:20px;color:#1b1f24;cursor:pointer}
+  .menu-row.expand{margin-left:24px;margin-right:24px;padding:16px 0;font-size:17px}
+  .menu-sub{padding:6px 24px 18px 48px;font-size:17px;color:#1b1f24;cursor:pointer}
+  .menu-sub span{display:inline-block;margin-right:36px}
+  .menu-login{text-align:center;padding:28px 0;font-size:17px;cursor:pointer}
+  /* 通用子页 */
+  .subpage-title{padding:20px 24px;font-size:20px;border-bottom:1px solid #f0f0f0}
+  .service-desc{padding:20px 24px;font-size:16px;line-height:28px;color:#333}
+  .service-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:0 24px 24px}
+  .service-grid div{border:1px solid #888;text-align:center;padding:12px 2px;font-size:14px;cursor:pointer}
+  /* 预约试驾 */
+  .td-hero{position:relative}
+  .td-hero img{width:100%;height:196px;object-fit:cover;display:block}
+  .td-hero p{position:absolute;left:24px;right:24px;bottom:22px;color:#fff;font-size:15px;line-height:24px}
+  .td-title{padding:22px 24px 6px;font-size:20px}
+  .td-desc{padding:0 24px 16px;font-size:17px;line-height:28px;color:#333}
+  .td-row{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid #f2f2f2;font-size:17px;color:#666}
+  .td-row input{width:180px;border:0;outline:0;font-size:17px;text-align:right;color:#1b1f24}
+  .td-row .arrow{color:#bbb;font-size:20px}
+  .td-submit{margin:20px 24px;padding:14px;border:1px solid #1b1f24;background:#fff;color:#1b1f24;font-size:17px;text-align:center;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="phone">
   <div class="nav">
+    <button class="back" id="backBtn" aria-label="返回">‹</button>
     <span id="navTitle">宗申摩托官网</span>
     <div class="capsule"><span>•••</span><span>—</span><span>◎</span></div>
-    <button class="back-btn" id="backBtn" style="display:none" aria-label="返回">‹</button>
   </div>
 
   <div class="view open" id="viewHome">
@@ -76,25 +76,35 @@
       <img class="brand-logo" src="miniprogram/assets/zs-logo.png" alt="宗申 ZONGSHEN">
       <button class="hamburger" id="menuBtn" aria-label="菜单"><i></i><i></i><i></i></button>
     </div>
-    <div class="hero">
-      <img class="hero-img" src="miniprogram/assets/hero-bear.png" alt="BORN TO PLAY 萌力觉醒 玩心上瘾">
-      <button class="hit hit-detail" data-go="detail" title="探索详情"></button>
-      <button class="hit hit-rail r1" data-go="detail" title="探索详情"></button>
-      <button class="hit hit-rail r2" data-go="home" title="首页"></button>
-      <button class="hit hit-rail r3" data-go="home" title="首页"></button>
-      <button class="hit hit-rail r4" data-go="testdrive" title="试驾"></button>
+    <div class="carousel" id="carousel">
+      <div class="track" id="track"></div>
     </div>
   </div>
 
   <div class="view" id="viewDetail">
-    <img class="hero-img" src="miniprogram/assets/hero-bear.png" alt="小熊 150">
+    <img id="detailImg" style="width:100%;display:block" src="">
   </div>
 
   <div class="view" id="viewTestDrive">
-    <div class="page-simple">
-      <img src="miniprogram/assets/tab-testdrive2.png" alt="试驾">
-      <h2>试驾</h2>
+    <div class="td-hero">
+      <img src="miniprogram/assets/testdrive-hero.png" alt="预约试驾">
+      <p>我们为你精心设计每一刻体验，激发你的灵感，以设计之名，开启你的全新境界</p>
     </div>
+    <div class="td-title">预约试驾</div>
+    <div class="td-desc">我们已打造好了坐骑，只等与你一同驰骋天下，请您填写以下信息，安排您的试驾（均为必填）</div>
+    <div class="td-row"><span>选择车系</span><span class="arrow">›</span></div>
+    <div class="td-row"><span>选择车型</span><span class="arrow">›</span></div>
+    <div class="td-row"><span>请选择省</span><span class="arrow">›</span></div>
+    <div class="td-row"><span>请选择市</span><span class="arrow">›</span></div>
+    <div class="td-row"><span>请选择区县</span><span class="arrow">›</span></div>
+    <div class="td-row"><span>输入您的姓名</span><input placeholder=""></div>
+    <div class="td-row"><span>输入您的电话</span><input placeholder=""></div>
+    <div class="td-submit" id="tdSubmit">提交预约</div>
+  </div>
+
+  <div class="view" id="viewSub">
+    <div class="subpage-title" id="subTitle"></div>
+    <div id="subBody"></div>
   </div>
 
   <nav class="tabbar">
@@ -102,37 +112,109 @@
     <button data-tab="testdrive"><img src="miniprogram/assets/tab-testdrive2.png" alt="试驾"><span>试驾</span></button>
   </nav>
 
-  <div class="menu-mask" id="menuMask"></div>
-  <aside class="menu-panel" id="menuPanel">
-    <div class="menu-item" data-go="home">产品</div>
-    <div class="menu-item" data-go="testdrive">试驾</div>
-  </aside>
+  <div class="menu" id="menu">
+    <div class="menu-head">
+      <img class="brand-logo" src="miniprogram/assets/zs-logo.png" alt="宗申 ZONGSHEN">
+      <button class="menu-close" id="menuClose" aria-label="关闭">×</button>
+    </div>
+    <div class="menu-row" data-toggle="prod">产品世界 <span id="prodSign">+</span></div>
+    <div id="prodSub" style="display:none">
+      <div class="menu-sub" data-sub="按车系查看"><span>按车系查看</span><span>按排量查看</span></div>
+    </div>
+    <div class="menu-row" data-sub="宗申骑士俱乐部">宗申骑士俱乐部</div>
+    <div class="menu-row" data-sub="赛科龙APP">赛科龙APP</div>
+    <div class="menu-row" data-toggle="service">售后服务 <span id="serviceSign">+</span></div>
+    <div class="menu-row" data-toggle="brand">品牌动态 <span id="brandSign">+</span></div>
+    <div class="menu-login" data-sub="登录">登录</div>
+  </div>
 </div>
 <script>
+const SLIDES = [
+  {img:'miniprogram/assets/slide-lemi.png', rail:true},
+  {img:'miniprogram/assets/slide-yomi.png', rail:false},
+  {img:'miniprogram/assets/hero-bear.png', rail:true},
+  {img:'miniprogram/assets/slide-mofang.png', rail:true},
+  {img:'miniprogram/assets/slide-yemi.png', rail:false},
+  {img:'miniprogram/assets/slide-lieying.png', rail:false}
+];
+const SERVICES = [
+  '用户在购车时，经销商对用户进行操作、维护、保养、安全驾驶等各方面的指导和讲解，让用户快速了解摩托车，掌握摩托车维护保养常识。',
+  ['交车培训服务','全国联保服务','紧急救援服务','备用车服务','主动关怀服务','临期点检服务','预约上门服务','在线保修']
+];
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
-function show(view, title){
+let idx = 0, startX = 0, dragging = false;
+
+function renderCarousel(){
+  $('#track').innerHTML = SLIDES.map((s,i)=>`<div class="slide">
+    <img src="${s.img}" alt="">
+    <button class="hit hit-detail" data-i="${i}" title="探索详情"></button>
+    ${s.rail ? `<button class="hit hit-rail r1" data-menu="1" title="菜单"></button>
+      <button class="hit hit-rail r2" data-menu="1" title="菜单"></button>
+      <button class="hit hit-rail r3" data-menu="1" title="菜单"></button>
+      <button class="hit hit-rail r4" data-menu="1" title="菜单"></button>` : ''}
+  </div>`).join('');
+  $('#track').querySelectorAll('.hit-detail').forEach(b=>b.addEventListener('click',()=>{
+    if(dragging) return;
+    idx = Number(b.dataset.i);
+    openDetail(idx);
+  }));
+  $('#track').querySelectorAll('[data-menu]').forEach(b=>b.addEventListener('click',openMenu));
+  move(0);
+}
+function move(step){
+  idx = Math.max(0, Math.min(SLIDES.length-1, idx + step));
+  $('#track').style.transform = `translateX(${-idx*390}px)`;
+}
+const car = $('#carousel');
+car.addEventListener('pointerdown',e=>{startX=e.clientX;dragging=false;$('#track').classList.add('dragging');});
+car.addEventListener('pointermove',e=>{if(startX && Math.abs(e.clientX-startX)>8) dragging=true;});
+car.addEventListener('pointerup',e=>{
+  const dx = e.clientX - startX; startX = 0;
+  $('#track').classList.remove('dragging');
+  if(Math.abs(dx)>45) move(dx<0?1:-1);
+  setTimeout(()=>dragging=false,50);
+});
+
+function show(view, title, back){
   $$('.view').forEach(v=>v.classList.remove('open'));
   $('#view'+view).classList.add('open');
   $('#navTitle').textContent = title;
-  $('#backBtn').style.display = view === 'Detail' ? 'block' : 'none';
-  $$('.tabbar button').forEach(b=>b.classList.toggle('on', b.dataset.tab === (view==='TestDrive'?'testdrive':'home')));
-  closeMenu();
+  $('#backBtn').classList.toggle('show', !!back);
+  $('#menu').classList.remove('open');
+  $$('.tabbar button').forEach(b=>b.classList.toggle('on', b.dataset.tab===(view==='TestDrive'?'testdrive':'home')));
 }
-function closeMenu(){ $('#menuPanel').classList.remove('open'); $('#menuMask').classList.remove('open'); }
-$('#menuBtn').addEventListener('click',()=>{ $('#menuPanel').classList.add('open'); $('#menuMask').classList.add('open'); });
-$('#menuMask').addEventListener('click',closeMenu);
-$$('[data-go]').forEach(el=>el.addEventListener('click',()=>{
-  const g = el.dataset.go;
-  if(g==='detail') show('Detail','宗申摩托官网');
-  else if(g==='testdrive') show('TestDrive','试驾');
-  else show('Home','宗申摩托官网');
+function openDetail(i){ $('#detailImg').src = SLIDES[i].img; show('Detail','宗申摩托官网',true); }
+function openMenu(){ $('#menu').classList.add('open'); }
+$('#backBtn').addEventListener('click',()=>show('Home','宗申摩托官网',false));
+$('#menuBtn').addEventListener('click',openMenu);
+$('#menuClose').addEventListener('click',()=>$('#menu').classList.remove('open'));
+$$('[data-toggle]').forEach(el=>el.addEventListener('click',()=>{
+  const t=el.dataset.toggle;
+  if(t==='prod'){
+    const sub=$('#prodSub'), on=sub.style.display!=='none';
+    sub.style.display=on?'none':'block'; $('#prodSign').textContent=on?'+':'−';
+  } else if(t==='service'){
+    $('#subTitle').textContent='特色服务';
+    $('#subBody').innerHTML=`<div class="service-desc">${SERVICES[0]}</div><div class="service-grid">${SERVICES[1].map(x=>`<div>${x}</div>`).join('')}</div>`;
+    show('Sub','特色服务',true);
+  } else if(t==='brand'){
+    const sign=$('#brandSign');
+    sign.textContent = sign.textContent==='+'?'−':'+';
+  }
+}));
+$$('[data-sub]').forEach(el=>el.addEventListener('click',()=>{
+  const t=el.dataset.sub;
+  $('#subTitle').textContent=t;
+  $('#subBody').innerHTML='';
+  show('Sub',t,true);
 }));
 $$('.tabbar button').forEach(b=>b.addEventListener('click',()=>{
-  if(b.dataset.tab==='home') show('Home','宗申摩托官网');
-  else show('TestDrive','试驾');
+  if(b.dataset.tab==='home') show('Home','宗申摩托官网',false);
+  else show('TestDrive','预约试驾',true);
 }));
-$('#backBtn').addEventListener('click',()=>show('Home','宗申摩托官网'));
+$('#tdSubmit').addEventListener('click',()=>{});
+renderCarousel();
 </script>
 </body>
 </html>
