@@ -99,7 +99,7 @@
     color:#8a939c;font-size:11px;cursor:pointer;
   }
   .tabbar button.on{color:var(--green)}
-  .tabbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}
+  .tabbar img{width:24px;height:28px;object-fit:contain}
   /* ---------- 浮层 ---------- */
   .overlay{position:absolute;inset:0;background:rgba(15,24,32,.45);z-index:20;display:none}
   .overlay.open{display:block}
@@ -205,10 +205,8 @@
   </div>
 
   <nav class="tabbar">
-    <button class="on" data-tab="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>首页</button>
-    <button data-tab="products"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>产品</button>
-    <button data-tab="orders"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>订单</button>
-    <button data-tab="service"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>客服</button>
+    <button class="on" data-tab="products"><img src="miniprogram/assets/tab-product-on.png" alt="产品"><span>产品</span></button>
+    <button data-tab="testdrive"><img src="miniprogram/assets/tab-testdrive.png" alt="试驾"><span>试驾</span></button>
   </nav>
 
   <div class="overlay" id="drawerOverlay"></div>
@@ -219,6 +217,7 @@
     <div class="drawer-item" data-menu="摩托车租车">摩托车租车</div>
     <div class="drawer-item" data-menu="骑士俱乐部">骑士俱乐部</div>
     <div class="drawer-item" data-menu="我的订单">我的订单</div>
+    <div class="drawer-item" data-menu="试驾预约">试驾预约</div>
     <div class="drawer-item" data-menu="联系客服">联系客服</div>
     <div class="drawer-item" data-menu="分享卡片">分享卡片</div>
   </aside>
@@ -264,6 +263,28 @@
         <div class="share-foot"><svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>小程序</div>
       </div>
       <p style="font-size:12px;color:var(--muted);margin-top:18px;text-align:center">SOR · 智泽星辉驾校<br>产品展示 · 客服可见 · 支持下单结算</p>
+    </div>
+  </section>
+
+  <section class="page-panel" id="testDrivePanel">
+    <div class="panel-head"><button class="back" data-close="testDrivePanel">‹</button><span>试驾预约</span></div>
+    <div class="panel-body">
+      <div class="white-card" style="display:flex;align-items:center;gap:12px">
+        <img src="miniprogram/assets/tab-testdrive-on.png" alt="试驾" style="width:36px;height:36px">
+        <div><div style="font-size:16px;font-weight:600">SOR 骑士俱乐部 · 试驾</div><div style="font-size:12px;color:var(--muted);margin-top:4px">选好车型与时间，客服确认后联系您</div></div>
+      </div>
+      <div class="white-card">
+        <div class="field"><label>试驾车型</label><select id="tdModel" style="width:100%;height:40px;border:1px solid var(--line);border-radius:7px;padding:0 10px;font-size:14px;outline:none">
+          <option>宗申 ZS 250R 骑行用车</option><option>摩托车租车月卡对应车型</option><option>D照培训教练车</option>
+        </select></div>
+        <div class="field"><label>预约日期</label><input id="tdDate" type="date"></div>
+        <div class="field"><label>预约时段</label><select id="tdSlot" style="width:100%;height:40px;border:1px solid var(--line);border-radius:7px;padding:0 10px;font-size:14px;outline:none">
+          <option>上午 09:00–11:00</option><option>下午 14:00–16:00</option><option>傍晚 16:00–18:00</option>
+        </select></div>
+        <div class="field"><label>联系人</label><input id="tdName" placeholder="请输入姓名"></div>
+        <div class="field"><label>联系电话</label><input id="tdPhone" placeholder="请输入手机号"></div>
+      </div>
+      <button class="btn primary block" id="submitTestDrive">提交试驾预约</button>
     </div>
   </section>
 
@@ -383,6 +404,7 @@ function closeDrawer(){ $('#drawer').classList.remove('open'); $('#drawerOverlay
 $$('.drawer-item').forEach(el=>el.addEventListener('click',()=>{
   closeDrawer(); const m=el.dataset.menu;
   if(m==='我的订单'){ renderOrders(); openPanel('ordersPanel'); }
+  else if(m==='试驾预约'){ openTestDrive(); }
   else if(m==='联系客服'){ openService(); }
   else if(m==='分享卡片'){ openPanel('cardPanel'); }
   else if(m==='摩托车租车'){ cat='租车'; keyword=''; $('#searchInput').value=''; renderTabs(); renderProducts(); $('#homeScroll').scrollTop=420; }
@@ -398,11 +420,22 @@ $$('.q-item').forEach(el=>el.addEventListener('click',()=>{
 $$('[data-close]').forEach(b=>b.addEventListener('click',()=>closePanel(b.dataset.close)));
 $$('.tabbar button').forEach(b=>b.addEventListener('click',()=>{
   const t=b.dataset.tab;
-  if(t==='home'){ $$('.page-panel').forEach(p=>p.classList.remove('open')); $$('.tabbar button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); $('#homeScroll').scrollTop=0; }
-  else if(t==='products'){ cat='全部'; renderTabs(); renderProducts(); $$('.page-panel').forEach(p=>p.classList.remove('open')); $$('.tabbar button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); $('#homeScroll').scrollTop=420; }
-  else if(t==='orders'){ renderOrders(); openPanel('ordersPanel'); }
-  else if(t==='service'){ openService(); }
+  $$('.tabbar button').forEach(x=>{ x.classList.remove('on'); const img=x.querySelector('img'); if(img) img.src=img.src.replace('-on.png','.png'); });
+  b.classList.add('on'); const img=b.querySelector('img'); if(img) img.src=img.src.replace('.png','-on.png');
+  if(t==='products'){ cat='全部'; renderTabs(); renderProducts(); $$('.page-panel').forEach(p=>p.classList.remove('open')); $('#homeScroll').scrollTop=420; }
+  else if(t==='testdrive'){ openTestDrive(); }
 }));
+$('#submitTestDrive').addEventListener('click',()=>{
+  const name=$('#tdName').value.trim(), phone=$('#tdPhone').value.trim(), date=$('#tdDate').value;
+  if(!name||!phone||!date){ toast('请填写车型日期、姓名和电话'); return; }
+  addChat(`试驾预约：${$('#tdModel').value}，${date} ${$('#tdSlot').value}，联系人 ${name}（${phone}）`);
+  toast('预约已提交，客服可同步看到');
+  openService();
+});
+function openTestDrive(){
+  if(!$('#tdDate').value) $('#tdDate').value = new Date().toISOString().slice(0,10);
+  openPanel('testDrivePanel');
+}
 $('#detailService').addEventListener('click',openService);
 $('#detailOrder').addEventListener('click',openCheckout);
 $('#submitOrder').addEventListener('click',()=>{
