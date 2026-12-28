@@ -148,7 +148,219 @@
   .m-badge b{position:absolute;left:8px;top:-4px;background:#e04535;color:#fff;font-size:10px;padding:1px 5px;border-radius:8px}
   #viewDetail .bar{gap:6px;padding:0 10px} #viewDetail .bar .btn{padding:0 8px;font-size:13px}
 </style>
-<style>.top-actions .search{flex:1;min-width:0;height:38px;background:#fff;border:1px solid #e8ecf0;border-radius:19px;display:flex;align-items:center;padding:0 14px}.top-actions .search input{border:0;outline:0;background:none;flex:1;font-size:13px}.top-actions .chip-btn{height:38px;padding:0 12px;white-space:nowrap;border-radius:19px;display:flex;align-items:center}</style></head>
+<style id="sor-style-polish">
+:root{
+  --sor-green:#18964f;
+  --sor-green-dark:#137d42;
+  --sor-green-tint:rgba(24,150,79,.08);
+  --sor-text:#191919;
+  --sor-body:rgba(0,0,0,.62);
+  --sor-muted:#909399;
+  --sor-line:#eef0f2;
+  --sor-line-strong:#e5e8eb;
+  --sor-bg:#f5f6f7;
+  --sor-card:#ffffff;
+  --sor-radius:10px;
+  --sor-radius-sm:6px;
+  --sor-pill:20px;
+}
+html,body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  color:var(--sor-text);
+  font-size:14px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.phone{background:var(--sor-bg)}
+.view{background:var(--sor-bg)}
+/* 顶栏 */
+.brand{
+  background:#fff;
+  height:60px;
+  padding:0 16px;
+  border-bottom:1px solid #f2f3f4;
+}
+.brand-logo{height:46px;border-radius:8px}
+.nav{font-weight:500;font-size:16px;letter-spacing:.2px;background:#fff;border-bottom:1px solid var(--sor-line)}
+.nav .back{font-size:26px;font-weight:300;top:8px}
+/* 通用容器与卡片：发丝描边 + 统一圆角 */
+.pad{padding:12px 14px}
+.card, .white-card, .td-card, .pcard, .product{
+  background:var(--sor-card);
+  border:1px solid var(--sor-line);
+  border-radius:var(--sor-radius);
+  box-shadow:none;
+  overflow:hidden;
+}
+.card{padding:14px;margin-bottom:10px}
+.card:last-child{margin-bottom:0}
+.dimg{height:210px;border-radius:var(--sor-radius-sm);margin-bottom:12px;background:#f7f8f8;object-fit:contain}
+.td-pane{padding:12px 14px}
+.td-card{margin-bottom:12px}
+.td-card .td-img{height:148px;background:#f8f9fa}
+.td-info{padding:12px 14px 14px}
+/* 字体层级：对齐原小程序 1.1rem / .9rem / .8rem 体系 */
+.dname, .sec-head h3{font-size:18px;font-weight:600;line-height:1.35;color:var(--sor-text);letter-spacing:.1px}
+.td-name, .p-name, .pname{font-size:14px;font-weight:500;line-height:1.45;color:var(--sor-text)}
+.p-name, .pname{margin-bottom:5px}
+.ddesc, .p-desc, .pdesc{font-size:13px;color:var(--sor-body);line-height:1.6}
+.p-desc, .pdesc{height:auto;min-height:40px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.td-meta{font-size:12px;color:var(--sor-muted);line-height:1.6}
+.td-title{font-size:18px;font-weight:600;padding:16px 16px 6px}
+.td-desc{font-size:13px;line-height:1.65;color:var(--sor-body);padding:0 16px 12px}
+.td-row{font-size:14px;padding:14px 16px;color:var(--sor-text);border-bottom:1px solid var(--sor-line);background:#fff}
+.td-row select,.td-row input{font-size:14px;color:var(--sor-body);height:28px}
+.td-tabs{height:48px;border-bottom:1px solid var(--sor-line)}
+.td-tab{font-size:15px;color:var(--sor-body)}
+.td-tab.on{font-weight:600;color:var(--sor-green);border-bottom:2px solid var(--sor-green)}
+/* 价格统一深墨黑 + 等宽数字 */
+.dprice, .pprice, .p-price, .td-price{
+  color:var(--sor-text) !important;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.2px;
+}
+.dprice{font-size:20px}
+.pprice, .p-price, .td-price{font-size:16px}
+.pprice small, .p-price small, .td-price small{font-size:12px;color:var(--sor-muted);font-weight:400;margin-left:2px}
+.spec{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #f3f4f5;font-size:13px;line-height:1.5}
+.spec:last-child{border-bottom:0}
+.spec span:first-child{color:var(--sor-muted);flex:none}
+.spec span:last-child{color:var(--sor-text);text-align:right}
+/* 参数页签与胶囊按钮：低饱和、单主色 */
+.dtab{font-size:13px;padding-bottom:6px;border-bottom:2px solid transparent;color:var(--sor-muted) !important;margin-bottom:-11px}
+.dtab[style*="#18964f"], .dtab[style*="rgb(24, 150, 79)"]{color:var(--sor-green) !important;border-bottom-color:var(--sor-green);font-weight:600}
+.mall-cat{
+  padding:6px 14px;
+  border-radius:var(--sor-pill);
+  background:#fff;
+  border:1px solid var(--sor-line-strong);
+  color:var(--sor-body);
+  font-size:13px;
+  font-weight:400;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.mall-cat.on{background:var(--sor-green);border-color:var(--sor-green);color:#fff;font-weight:500}
+.mall-cats{padding:10px 14px 6px;background:transparent;gap:8px}
+.tab-pills{gap:8px;margin-bottom:12px}
+/* 角标统一浅绿底或中性灰底，不用杂色 */
+.p-badge, .td-badge{
+  background:var(--sor-green-tint) !important;
+  color:var(--sor-green) !important;
+  border:0 !important;
+  font-size:11px;
+  font-weight:500;
+  border-radius:4px;
+  padding:2px 7px;
+}
+.p-badge{top:8px;left:8px}
+/* 按钮统一 */
+.btn{
+  height:38px;
+  border-radius:var(--sor-radius-sm);
+  font-size:13px;
+  font-weight:500;
+  line-height:1;
+  padding:0 14px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  transition:opacity .15s,background .15s;
+  letter-spacing:.2px;
+}
+.btn.primary{background:var(--sor-green);border:1px solid var(--sor-green);color:#fff}
+.btn.primary:active{background:var(--sor-green-dark)}
+.btn.ghost{background:#fff;border:1px solid #d8e8de;color:var(--sor-green)}
+.td-actions{gap:10px;margin-top:12px}
+.td-actions .btn{height:34px;font-size:13px}
+#viewDetail .bar{height:60px;padding:0 12px;gap:8px;background:#fff;border-top:1px solid var(--sor-line)}
+#viewDetail .bar .btn{height:40px;font-size:13px;padding:0 8px}
+.bar{height:58px;background:#fff;border-top:1px solid var(--sor-line)}
+/* 输入框与下拉统一 */
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field label{font-size:13px;color:var(--sor-body);margin-bottom:6px;font-weight:400}
+.field input,.field select,.field textarea{
+  height:42px;
+  border:1px solid var(--sor-line-strong);
+  border-radius:var(--sor-radius-sm);
+  font-size:14px;
+  color:var(--sor-text);
+  padding:0 12px;
+  background:#fff;
+}
+.field input:focus,.field select:focus{border-color:var(--sor-green);outline:0}
+.td-btn{margin:16px;padding:13px;background:var(--sor-green);border:0;border-radius:var(--sor-radius-sm);color:#fff;font-size:15px;font-weight:500}
+/* 在线商城卡片排版 */
+#mallGrid .pcard{display:flex;flex-direction:column}
+#mallGrid .pcard > img{height:120px;width:100%;object-fit:contain;background:#f7f8f8;padding:6px}
+#mallGrid .pinfo{display:flex;flex-direction:column;flex:1}
+#mallGrid .pdesc{min-height:36px;font-size:12px}
+#mallGrid .td-actions .btn{height:32px;font-size:12px;padding:0 6px}
+/* 个人中心订单状态与宫格 */
+.pf-tool img{opacity:.85}
+.row2{padding:12px 0;font-size:14px;border-bottom:1px solid #f3f4f5}
+/* 聊天 */
+.chat{background:#fff;border-radius:var(--sor-radius);border:1px solid var(--sor-line)}
+.chat-bubble, .bub{border-radius:8px;font-size:13px;line-height:1.6;background:#f4f5f6}
+.chat-msg .ic, .msg .ic{background:var(--sor-green)}
+.msg.me .chat-bubble, .msg.me .bub{background:#95ec69;color:var(--sor-text)}
+.chat-in input{height:40px;border:1px solid var(--sor-line-strong);border-radius:var(--sor-radius-sm);font-size:14px}
+/* 底部 Tabbar */
+.tabbar{height:56px;border-top:1px solid var(--sor-line);background:#fff}
+.tabbar button{font-size:12px;color:var(--sor-muted);gap:4px}
+.tabbar button.on{color:var(--sor-green);font-weight:500}
+.tabbar img{width:28px;height:28px}
+/* 抽屉菜单 */
+.menu{background:#fff}
+.menu-head{height:68px;border-bottom:1px solid var(--sor-line);padding:0 18px}
+.menu-head .brand-logo{height:52px}
+.m-item{padding:15px 20px;font-size:16px;font-weight:400;color:var(--sor-text);border-bottom:1px solid #f4f5f6}
+.m-item .sign{color:var(--sor-muted);font-size:18px;font-weight:300}
+.m-sub-item{padding:12px 20px 12px 34px;font-size:14px;color:var(--sor-body);background:#fafbfa;border-bottom:1px solid #f2f3f4}
+.menu-login{font-size:15px;color:var(--sor-green);padding:20px 0}
+/* 空状态与提示 */
+.empty{color:var(--sor-muted);font-size:13px;line-height:1.7;padding:44px 0}
+.toast{background:rgba(25,25,25,.82);border-radius:20px;padding:9px 18px;font-size:13px;backdrop-filter:blur(4px)}
+canvas#capCanvas{border:1px solid var(--sor-line-strong);border-radius:6px}
+</style>
+<style id="card-search-fix">
+.top-actions{
+  display:flex;align-items:center;gap:8px;
+  padding:12px 14px 6px;background:#fff;
+}
+.top-actions .search{
+  flex:1;min-width:0;height:38px;
+  background:#f6f7f8;border:1px solid var(--sor-line);
+  border-radius:20px;display:flex;align-items:center;padding:0 14px;
+}
+.top-actions .search input{
+  border:0 !important;outline:0;background:transparent;flex:1;min-width:0;
+  font-size:13px;color:var(--sor-text);height:36px;line-height:36px;
+}
+.top-actions .search input::placeholder{color:#a8aeb5}
+.top-actions .chip-btn{
+  height:38px;padding:0 13px;border-radius:20px;
+  background:#fff;border:1px solid var(--sor-line-strong);
+  color:var(--sor-text);font-size:13px;cursor:pointer;
+  display:flex;align-items:center;white-space:nowrap;
+}
+.m-badge{position:relative}
+.m-badge b{position:static;display:none;margin-left:5px;background:var(--sor-green);color:#fff;font-size:10px;line-height:16px;min-width:16px;text-align:center;border-radius:8px;padding:0 4px}
+.grid{gap:10px}
+.product, .pcard{display:flex;flex-direction:column}
+.p-wrap{position:relative}
+.p-img{width:100%;height:118px;object-fit:contain;background:#f7f8f8;display:block;padding:6px}
+.p-info, .pinfo{padding:10px 11px 11px;display:flex;flex-direction:column;flex:1}
+.p-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px}
+.p-cta{
+  font-size:11px;color:var(--sor-green);
+  background:var(--sor-green-tint);border-radius:12px;padding:3px 9px;font-weight:500;
+}
+#mallGrid .pcard > img{border-bottom:1px solid #f3f4f5}
+</style>
+</head>
 <body>
 <div class="phone" id="phone">
   <div class="nav">
@@ -718,7 +930,7 @@ function goCheckout(items, fromCart){
     <div class="card">
       ${pendingCheckout.items.map(i=>`<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f5f5f5"><img src="${i.img}" style="width:60px;height:48px;object-fit:contain;background:#f4f4f4;border-radius:6px"><div style="flex:1"><div style="font-size:13px;font-weight:500">${esc(i.name)}</div><div style="font-size:12px;color:#888;margin-top:4px">¥${i.price} × ${i.qty}</div></div></div>`).join('')}
       <div style="display:flex;justify-content:space-between;padding-top:10px;font-size:14px"><span>配送方式</span><span>顺丰 / EMS 包邮</span></div>
-      <div style="display:flex;justify-content:space-between;padding-top:8px;font-size:15px"><b>合计</b><b style="font-size:20px;color:#e04535">¥ ${total.toLocaleString()}</b></div>
+      <div style="display:flex;justify-content:space-between;padding-top:8px;font-size:15px"><b>合计</b><b style="font-size:20px;color:#191919">¥ ${total.toLocaleString()}</b></div>
     </div>`;
   $('#ckAddr').addEventListener('click',()=>{ renderAddress(true); go('Address','选择地址','home'); });
   $('#checkoutBar').innerHTML = `<button class="btn primary full" id="toPayBtn">提交订单 · 去支付</button>`;
@@ -744,7 +956,7 @@ function renderPayment(order){
   $('#payBody').innerHTML = `
     <div class="card">
       <div class="spec"><span>您的订单号</span><span>${order.no}</span></div>
-      <div class="spec"><span>订单金额</span><b style="color:#e04535;font-size:18px">¥ ${order.total.toLocaleString()}</b></div>
+      <div class="spec"><span>订单金额</span><b style="color:#191919;font-size:18px">¥ ${order.total.toLocaleString()}</b></div>
       <div class="spec"><span>收货人</span><span>${esc(order.addr.name)}　${esc(order.addr.phone)}</span></div>
       <div class="spec" style="border:0"><span>收货地址</span><span style="max-width:210px;text-align:right">${esc(order.addr.prov)}${esc(order.addr.city)}${esc(order.addr.dist)} ${esc(order.addr.detail)}</span></div>
     </div>
@@ -842,8 +1054,8 @@ function renderProfile(){
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:14px">我的订单</b><span style="font-size:12px;color:#18964f;cursor:pointer" id="pfAllOrders">查看全部 ›</span></div>
       <div style="display:flex;text-align:center;font-size:12px;color:#555">
-        <div style="flex:1;cursor:pointer" data-pf="待支付">待支付<br><b style="color:#e04535">${pendPay}</b></div>
-        <div style="flex:1;cursor:pointer" data-pf="待发货">待发货<br><b style="color:#e04535">${pendShip}</b></div>
+        <div style="flex:1;cursor:pointer" data-pf="待支付">待支付<br><b style="color:#191919">${pendPay}</b></div>
+        <div style="flex:1;cursor:pointer" data-pf="待发货">待发货<br><b style="color:#191919">${pendShip}</b></div>
         <div style="flex:1;cursor:pointer" data-pf="已完成">已完成<br><b>${orders.filter(o=>o.status==='已完成').length}</b></div>
         <div style="flex:1;cursor:pointer" data-pf="全部">全部订单</div>
       </div>
@@ -887,7 +1099,7 @@ function drawCaptcha(){
     ctx.translate(16+i*24, 22);
     ctx.rotate((Math.random()-0.5)*0.5);
     ctx.font = 'bold 20px Arial';
-    ctx.fillStyle = ['#18964f','#333','#e07b1a','#2b6cb0'][i];
+    ctx.fillStyle = ['#1b1f24','#18964f','#4b5563','#18964f'][i];
     ctx.fillText(captchaText[i], -7, 6);
     ctx.restore();
   }
