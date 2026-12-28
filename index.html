@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>SOR 骑士俱乐部</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -130,8 +130,25 @@
   .toast{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:8px 14px;border-radius:6px;font-size:13px;z-index:50;display:none;white-space:nowrap}
   .toast.show{display:block}
   .row2{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #f3f3f3;font-size:14px;cursor:pointer;color:#1b1f24}
+
+  .mall-cat{padding:6px 12px;border-radius:14px;border:1px solid #e8ecf0;background:#fff;color:#555;font-size:12px;cursor:pointer;white-space:nowrap}
+  .mall-cat.on{background:#18964f;border-color:#18964f;color:#fff}
+  .mall-cats{display:flex;gap:8px;overflow-x:auto;padding:10px 14px 8px;background:#fff;scrollbar-width:none}
+  .mall-cats::-webkit-scrollbar{display:none}
+  .tab-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .cart-item{display:flex;gap:10px;align-items:flex-start}
+  .cart-item img{width:68px;height:54px;object-fit:contain;background:#f4f4f4;border-radius:6px}
+  .qty{display:flex;align-items:center;gap:8px}
+  .qty button{width:24px;height:24px;border:1px solid #e5e5e5;background:#fff;border-radius:5px;cursor:pointer;font-size:14px;line-height:20px;padding:0}
+  .feat-tags{display:flex;flex-wrap:wrap;gap:8px}
+  .feat-tags span{background:#f0faf4;color:#18964f;font-size:12px;padding:6px 10px;border-radius:6px}
+  .m-item{padding:16px 22px;font-size:17px;color:#1b1f24;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f7f7f7}
+  .m-sub-item{padding:13px 22px 13px 38px;font-size:14px;color:#333;cursor:pointer;background:#fafbfa;border-bottom:1px solid #f1f1f1}
+  .m-badge{position:relative}
+  .m-badge b{position:absolute;left:8px;top:-4px;background:#e04535;color:#fff;font-size:10px;padding:1px 5px;border-radius:8px}
+  #viewDetail .bar{gap:6px;padding:0 10px} #viewDetail .bar .btn{padding:0 8px;font-size:13px}
 </style>
-</head>
+<style>.top-actions .search{flex:1;min-width:0;height:38px;background:#fff;border:1px solid #e8ecf0;border-radius:19px;display:flex;align-items:center;padding:0 14px}.top-actions .search input{border:0;outline:0;background:none;flex:1;font-size:13px}.top-actions .chip-btn{height:38px;padding:0 12px;white-space:nowrap;border-radius:19px;display:flex;align-items:center}</style></head>
 <body>
 <div class="phone" id="phone">
   <div class="nav">
@@ -140,7 +157,7 @@
     <div class="capsule"><span>•••</span><span>—</span><span>◎</span></div>
   </div>
 
-  <div class="view open" id="viewHome">
+<div class="view open" id="viewHome">
     <div class="brand">
       <div class="brand-left">
         <img class="brand-logo" src="miniprogram/assets/sor-logo-with-text.png" alt="SOR 骑士俱乐部">
@@ -155,26 +172,71 @@
     </div>
   </div>
 
+  
   <div class="view" id="viewDetail">
     <div class="pad" id="detailBody"></div>
     <div class="bar">
       <button class="btn ghost" id="detailService">联系客服</button>
-      <button class="btn primary" id="detailOrder">立即下单</button>
+      <button class="btn ghost" id="detailCart">加入购物车</button>
+      <button class="btn primary" id="detailOrder">立即购买</button>
+    </div>
+  </div>
+
+  <div class="view" id="viewMall">
+    <div class="top-actions" style="background:#fff;padding-top:10px">
+      <label class="search"><input id="mallSearch" placeholder="搜索商品"></label>
+      <button class="chip-btn m-badge" id="mallToCart">购物车<b id="cartBadge" style="position:static;display:none;margin-left:4px">0</b></button>
+    </div>
+    <div class="mall-cats" id="mallCats"></div>
+    <div class="pad"><div class="grid" id="mallGrid"></div></div>
+  </div>
+
+  <div class="view" id="viewCart">
+    <div class="pad" id="cartBody"></div>
+    <div class="bar" id="cartBar">
+      <label style="display:flex;align-items:center;gap:4px;font-size:13px"><input type="checkbox" id="cartAll" style="accent-color:#18964f">全选</label>
+      <span id="cartTotal" style="flex:1;font-size:14px;font-weight:600;margin-left:8px">合计：¥0</span>
+      <button class="btn primary" id="cartCheckout" style="flex:none">去结算</button>
     </div>
   </div>
 
   <div class="view" id="viewCheckout">
     <div class="pad" id="checkoutBody"></div>
-    <div class="bar"><button class="btn primary full" id="submitOrder">提交订单</button></div>
+    <div class="bar" id="checkoutBar"></div>
+  </div>
+
+  <div class="view" id="viewPayment">
+    <div class="pad" id="payBody"></div>
+    <div class="bar" id="payBar"></div>
+  </div>
+
+  <div class="view" id="viewPaySuccess">
+    <div class="pad" id="paySuccessBody"></div>
   </div>
 
   <div class="view" id="viewOrders">
+    <div class="mall-cats" id="orderTabs"></div>
     <div class="pad" id="ordersBody"></div>
+  </div>
+
+  <div class="view" id="viewAddress">
+    <div id="addrBody"></div>
+  </div>
+  <div class="view" id="viewAddrForm">
+    <div class="pad" id="addrFormBody"></div>
+  </div>
+
+  <div class="view" id="viewProfile">
+    <div class="pad" id="profileBody"></div>
+  </div>
+
+  <div class="view" id="viewLogin">
+    <div class="pad" id="loginBody"></div>
   </div>
 
   <div class="view" id="viewService">
     <div class="pad">
-      <div class="chat" id="chatBox"></div>
+      <div class="chat" id="chatBox" style="max-height:calc(100dvh - 180px)"></div>
       <div class="chat-in">
         <input id="chatInput" placeholder="咨询报名、租车或产品…">
         <button class="btn primary" style="flex:none" id="chatSend">发送</button>
@@ -182,7 +244,7 @@
     </div>
   </div>
 
-  <div class="view" id="viewTestDrive">
+<div class="view" id="viewTestDrive">
     <div class="td-tabs">
       <button class="td-tab on" data-td="rent">租车</button>
       <button class="td-tab" data-td="used">买二手车</button>
@@ -191,21 +253,10 @@
     <div class="td-pane" id="tdUsed" style="display:none"></div>
   </div>
 
+  
+
   <div class="view" id="viewSub">
     <div class="pad" id="subBody"></div>
-  </div>
-  <div class="view" id="viewMall">
-    <div class="pad">
-      <div class="sec-head" style="padding:0 0 12px"><h3>在线商城</h3><span>官方正品 · 客服同步</span></div>
-      <div class="grid" id="mallGrid"></div>
-    </div>
-  </div>
-  <div class="view" id="viewCart">
-    <div class="pad" id="cartBody"></div>
-    <div class="bar"><button class="btn primary full" id="cartCheckout">去结算</button></div>
-  </div>
-  <div class="view" id="viewProfile">
-    <div class="pad" id="profileBody"></div>
   </div>
 
   <nav class="tabbar">
@@ -215,257 +266,201 @@
 
   <div class="menu" id="menu">
     <div class="menu-head">
-      <div class="brand-left">
-        <img class="brand-logo" src="miniprogram/assets/sor-logo-with-text.png" alt="SOR">
-        
-      </div>
+      <img class="brand-logo" src="miniprogram/assets/sor-logo-with-text.png" alt="SOR">
       <button class="menu-close" id="menuClose">×</button>
     </div>
-    <div class="menu-row" id="mProducts">产品展示 <span>+</span></div>
-    <div class="menu-row" data-title="SOR 骑士俱乐部" data-type="club">SOR 骑士俱乐部</div>
-    <div class="menu-row" data-title="SOR 骑士俱乐部" data-type="club">SOR 骑士俱乐部</div>
-    <div class="menu-row" data-title="售后服务" data-type="service">售后服务 <span>+</span></div>
-    <div class="menu-row" data-title="品牌动态" data-type="news">品牌动态 <span>+</span></div>
-    <div class="menu-row" data-title="在线商城" data-type="mall">在线商城</div>
-    <div class="menu-row" data-title="购物车" data-type="cart">购物车</div>
-    <div class="menu-row" data-title="个人中心" data-type="profile">个人中心</div>
-    <div class="menu-row" data-title="新闻资讯" data-type="newslist">新闻资讯</div>
-    <div class="menu-row" data-title="我的订单" data-type="orders">我的订单</div>
-    <div class="menu-row" data-title="联系客服" data-type="servicechat">联系客服</div>
-    <div class="menu-login" data-title="登录" data-type="login">登录</div>
+    <div class="m-item m-toggle" data-sub="subProd">产品世界 <span class="sign">+</span></div>
+    <div id="subProd" style="display:none">
+      <div class="m-sub-item" data-mact="series">按车系查看</div>
+      <div class="m-sub-item" data-mact="disp">按排量查看</div>
+    </div>
+    <div class="m-item" data-mact="mall">在线商城</div>
+    <div class="m-item" data-mact="club">SOR 骑士俱乐部</div>
+    <div class="m-item" data-mact="smart">智能骑行服务</div>
+    <div class="m-item m-toggle" data-sub="subAfter">售后服务 <span class="sign">+</span></div>
+    <div id="subAfter" style="display:none">
+      <div class="m-sub-item" data-mact="sanjiao">三包服务</div>
+      <div class="m-sub-item" data-mact="special">特色服务</div>
+      <div class="m-sub-item" data-mact="warranty">延保服务</div>
+      <div class="m-sub-item" data-mact="upkeep">爱车保养</div>
+      <div class="m-sub-item" data-mact="parts">部件真伪查询</div>
+      <div class="m-sub-item" data-mact="stations">摩旅驿站</div>
+      <div class="m-sub-item" data-mact="onlinefix">在线保修</div>
+    </div>
+    <div class="m-item m-toggle" data-sub="subBrand">品牌动态 <span class="sign">+</span></div>
+    <div id="subBrand" style="display:none">
+      <div class="m-sub-item" data-mact="about">公司简介</div>
+      <div class="m-sub-item" data-mact="honor">荣誉</div>
+      <div class="m-sub-item" data-mact="news">新闻资讯</div>
+      <div class="m-sub-item" data-mact="contact">联系我们</div>
+      <div class="m-sub-item" data-mact="league">授权加盟</div>
+    </div>
+    <div class="m-item" data-mact="cart">购物车</div>
+    <div class="m-item" data-mact="orders">我的订单</div>
+    <div class="m-item" data-mact="profile">个人中心</div>
+    <div class="m-item" data-mact="service">在线客服</div>
+    <div class="menu-login" data-mact="login" style="cursor:pointer">登录</div>
   </div>
   <div class="toast" id="toast"></div>
 </div>
-
 <script>
+const A = 'miniprogram/assets/';
+const ICON = A + 'real/icon/';
 const PRODUCTS = [
-  {id:1, img:'miniprogram/assets/real/products/bike-01.png', name:'D照培训 · 基础班', price:1280, desc:'摩托车D照报名、培训与考试一站式服务，教练一对一指导，拿证更省心。', specs:[['班型','基础班'],['培训周期','约15–25天'],['包含','理论+场地+路考'],['咨询','下单后客服联系']]},
-  {id:2, img:'miniprogram/assets/real/products/bike-02.png', name:'D照培训 · 周末班', price:1680, desc:'周末集中练车，适合上班族，理论与实践结合，预约灵活。', specs:[['班型','周末班'],['训练时间','周六/周日'],['包含','理论+场地+路考'],['咨询','下单后客服联系']]},
-  {id:3, img:'miniprogram/assets/real/products/bike-03.png', name:'摩托车租车 · 复古巡航', price:1280, desc:'按月租赁复古巡航车型，含基础保险与常规保养，支持指定地点取还。', specs:[['租期','30天'],['包含','交强险+保养'],['押金','可退'],['车型','复古巡航']]},
-  {id:4, img:'miniprogram/assets/real/products/bike-04.png', name:'摩托车租车 · 潮玩坐骑', price:1380, desc:'潮玩风格坐骑，外观吸睛、好骑易上手，适合通勤与周末骑行。', specs:[['租期','30天'],['包含','交强险+保养'],['押金','可退'],['车型','潮玩坐骑']]},
-  {id:5, img:'miniprogram/assets/real/products/bike-05.png', name:'安驾强化训练课', price:680, desc:'慢速控车、紧急制动与弯道基础训练，小班教学，新手骑士快速提升。', specs:[['课时','2次/共4小时'],['人数','每班≤6人'],['场地','封闭训练场'],['教练','持证安驾教练']]},
-  {id:6, img:'miniprogram/assets/real/products/bike-01.png', name:'SOR 骑士俱乐部会员', price:399, desc:'加入SOR骑士俱乐部，参与周末骑行、安驾分享与车友活动，享车友优惠。', specs:[['会期','12个月'],['权益','骑行活动+车友优惠'],['适合','摩友/新骑士'],['客服','活动通知']]}
+  {id:1, cat:'驾校', img:A+'real/products/bike-01.png', name:'D照培训 · 基础班', price:1280, badge:'热报', desc:'摩托车D照报名、培训与考试一站式服务，教练一对一指导，拿证更省心。', specs:[['班型','基础班'],['培训周期','约15–25天'],['包含','理论+场地+路考'],['服务','下单后客服联系']], versions:['普通班','VIP 一对一班'], colors:['标准配置'], stock:20},
+  {id:2, cat:'驾校', img:A+'real/products/bike-02.png', name:'D照培训 · 周末班', price:1680, badge:'周末', desc:'周末集中练车，适合上班族，理论与实践结合，预约灵活。', specs:[['班型','周末班'],['训练时间','周六/周日'],['包含','理论+场地+路考'],['服务','下单后客服联系']], versions:['周末普通班','周末VIP班'], colors:['标准配置'], stock:15},
+  {id:3, cat:'租车', img:A+'real/products/bike-03.png', name:'摩托车租车 · 复古巡航', price:1280, badge:'月租', desc:'按月租赁复古巡航车型，含基础保险与常规保养，支持指定地点取还。', specs:[['租期','30天'],['包含','交强险+保养'],['押金','可退'],['车型','复古巡航']], versions:['30天月租','90天季租'], colors:['象牙白','复古黑'], stock:8},
+  {id:4, cat:'租车', img:A+'real/products/bike-04.png', name:'摩托车租车 · 潮玩坐骑', price:1380, badge:'月租', desc:'潮玩风格坐骑，外观吸睛、好骑易上手，适合通勤与周末骑行。', specs:[['租期','30天'],['包含','交强险+保养'],['押金','可退'],['车型','潮玩坐骑']], versions:['30天月租'], colors:['灰粉','白黑'], stock:6},
+  {id:5, cat:'课程', img:A+'real/products/bike-05.png', name:'安驾强化训练课', price:680, badge:'进阶', desc:'慢速控车、紧急制动与弯道基础训练，小班教学，新手骑士快速提升。', specs:[['课时','2次/共4小时'],['人数','每班≤6人'],['场地','封闭训练场'],['教练','持证安驾教练']], versions:['标准 2 次课','进阶 4 次课'], colors:['标准'], stock:30},
+  {id:6, cat:'会员', img:A+'real/products/bike-01.png', name:'SOR 骑士俱乐部会员', price:399, badge:'会员', desc:'加入SOR骑士俱乐部，参与周末骑行、安驾分享与车友活动，享车友优惠。', specs:[['会期','12个月'],['权益','骑行活动+车友优惠'],['适合','摩友/新骑士'],['客服','活动通知']], versions:['年度会员'], colors:['标准'], stock:99}
 ];
 const SLIDES = [
-  {img:'miniprogram/assets/slide-lemi.png', rail:true},
-  {img:'miniprogram/assets/slide-yomi.png', rail:false},
-  {img:'miniprogram/assets/hero-bear.png', rail:true},
-  {img:'miniprogram/assets/slide-mofang.png', rail:true},
-  {img:'miniprogram/assets/slide-yemi.png', rail:false},
-  {img:'miniprogram/assets/slide-lieying.png', rail:false}
+  {img:A+'slide-lemi.png', rail:true},
+  {img:A+'slide-yomi.png', rail:false},
+  {img:A+'hero-bear.png', rail:true},
+  {img:A+'slide-mofang.png', rail:true},
+  {img:A+'slide-yemi.png', rail:false},
+  {img:A+'slide-lieying.png', rail:false}
 ];
-const SERVICES = ['用户在购车时，经销商对用户进行操作、维护、保养、安全驾驶等各方面的指导和讲解，让用户快速了解摩托车，掌握摩托车维护保养常识。',['交车培训服务','全国联保服务','紧急救援服务','备用车服务','主动关怀服务','临期点检服务','预约上门服务','在线保修']];
 const RENTALS = [
-  {name:'复古巡航 125C', img:'miniprogram/assets/real/products/bike-03.png', price:1280, unit:'/月', badge:'月租', meta:'租期 30 天 · 含交强险与常规保养 · 押金可退 · 支持指定地点取还'},
-  {name:'潮玩坐骑 150', img:'miniprogram/assets/real/products/bike-04.png', price:1380, unit:'/月', badge:'月租', meta:'租期 30 天 · 含交强险与常规保养 · 押金可退 · 适合通勤与周末骑行'},
-  {name:'城市通勤踏板', img:'miniprogram/assets/real/products/bike-05.png', price:98, unit:'/天', badge:'日租', meta:'日租 98 元/天 · 含基础保险 · 支持指定地点取还 · 适合市区代步'},
-  {name:'探险拉力 150ADV', img:'miniprogram/assets/real/products/bike-02.png', price:128, unit:'/天', badge:'日租', meta:'日租 128 元/天 · 含基础保险 · 适合短途摩旅与周末骑行'}
+  {name:'复古巡航 125C', img:A+'real/products/bike-03.png', price:1280, unit:'/月', badge:'月租', meta:'租期 30 天 · 含交强险与常规保养 · 押金可退 · 支持指定地点取还'},
+  {name:'潮玩坐骑 150', img:A+'real/products/bike-04.png', price:1380, unit:'/月', badge:'月租', meta:'租期 30 天 · 含交强险与常规保养 · 押金可退 · 适合通勤与周末骑行'},
+  {name:'城市通勤踏板', img:A+'real/products/bike-05.png', price:98, unit:'/天', badge:'日租', meta:'日租 98 元/天 · 含基础保险 · 支持指定地点取还 · 适合市区代步'},
+  {name:'探险拉力 150ADV', img:A+'real/products/bike-02.png', price:128, unit:'/天', badge:'日租', meta:'日租 128 元/天 · 含基础保险 · 适合短途摩旅与周末骑行'}
 ];
 const USED = [
-  {name:'宗申 ZS 250R 二手', img:'miniprogram/assets/real/products/bike-01.png', price:9800, unit:'', badge:'个人一手', meta:'2023 年上牌 · 行驶 8,600 km · 九成新 · 无事故 · 可过户'},
-  {name:'复古巡航 125C 二手', img:'miniprogram/assets/real/products/bike-02.png', price:5200, unit:'', badge:'车况精品', meta:'2022 年上牌 · 行驶 12,000 km · 八成新 · 按时保养 · 可过户'},
-  {name:'复古巡航 125C 二手', img:'miniprogram/assets/real/products/bike-03.png', price:5600, unit:'', badge:'准新车', meta:'2024 年上牌 · 行驶 3,200 km · 九五成新 · 原版原漆'},
-  {name:'潮玩坐骑 150 二手', img:'miniprogram/assets/real/products/bike-04.png', price:6200, unit:'', badge:'急售', meta:'2023 年上牌 · 行驶 5,100 km · 九成新 · 手续齐全'},
-  {name:'城市通勤踏板 二手', img:'miniprogram/assets/real/products/bike-05.png', price:4800, unit:'', badge:'代步优选', meta:'2022 年上牌 · 行驶 9,800 km · 八成新 · 省油耐用'}
+  {name:'宗申 ZS 250R 二手', img:A+'real/products/bike-01.png', price:9800, unit:'', badge:'个人一手', meta:'2023 年上牌 · 行驶 8,600 km · 九成新 · 无事故 · 可过户'},
+  {name:'复古巡航 125C 二手', img:A+'real/products/bike-02.png', price:5200, unit:'', badge:'车况精品', meta:'2022 年上牌 · 行驶 12,000 km · 八成新 · 按时保养 · 可过户'},
+  {name:'复古巡航 125C 二手', img:A+'real/products/bike-03.png', price:5600, unit:'', badge:'准新车', meta:'2024 年上牌 · 行驶 3,200 km · 九五成新 · 原版原漆'},
+  {name:'潮玩坐骑 150 二手', img:A+'real/products/bike-04.png', price:6200, unit:'', badge:'急售', meta:'2023 年上牌 · 行驶 5,100 km · 九成新 · 手续齐全'},
+  {name:'城市通勤踏板 二手', img:A+'real/products/bike-05.png', price:4800, unit:'', badge:'代步优选', meta:'2022 年上牌 · 行驶 9,800 km · 八成新 · 省油耐用'}
 ];
+const MALL_ITEMS = [
+  {id:101, cat:'整车', name:'潮玩坐骑 150（整车）', price:10999, img:SLIDES[0].img, desc:'越简单越快乐，城市潮玩通勤座驾。', specs:[['排量','150cc'],['长x宽x高','2150×820×1190mm'],['座高','690mm'],['油箱','8L']], versions:['标准版'], colors:['象牙白','复古黑'], stock:5},
+  {id:102, cat:'整车', name:'复古巡航 125C（整车）', price:9988, img:A+'real/products/bike-03.png', desc:'自动挡巡航，好骑省心。', specs:[['排量','125cc'],['变速','自动挡 CVT'],['座高','700mm']], versions:['标准版'], colors:['象牙白'], stock:4},
+  {id:103, cat:'骑行装备', name:'复古全盔（3C认证）', price:299, img:A+'real/products/bike-02.png', desc:'ABS 外壳、可拆洗内衬、双 D 扣设计，多色可选。', specs:[['认证','3C认证'],['材质','ABS'],['尺码','M / L / XL']], versions:['M码','L码','XL码'], colors:['哑黑','亮白','复古黄'], stock:40},
+  {id:104, cat:'骑行装备', name:'四季骑行手套', price:89, img:A+'real/products/bike-04.png', desc:'防滑耐磨掌心、触屏指尖，春秋冬三季通用。', specs:[['尺码','M / L / XL'],['材质','羊皮+网布']], versions:['M码','L码','XL码'], colors:['黑色'], stock:80},
+  {id:105, cat:'改装配件', name:'摩托车手机支架（减震款）', price:68, img:A+'real/products/bike-01.png', desc:'八爪固定加防震模块，横竖屏切换，车把通用。', specs:[['适用','22–32mm 车把'],['材质','铝合金']], versions:['车把款','后视镜款'], colors:['黑色'], stock:60},
+  {id:106, cat:'改装配件', name:'尾箱快拆支架套装', price:168, img:A+'real/products/bike-05.png', desc:'高碳钢材质，承重稳固，专车专用无损安装。', specs:[['材质','高碳钢'],['承重','10kg']], versions:['单支架','支架+尾箱'], colors:['黑色'], stock:25},
+  {id:107, cat:'文化用品', name:'SOR 定制骑行头巾', price:29, img:SLIDES[0].img, desc:'SOR 骑士俱乐部纪念款魔术头巾，防晒防风。', specs:[['尺寸','50×24cm'],['材质','速干面料']], versions:['均码'], colors:['绿色','黑色'], stock:100},
+  {id:108, cat:'其它', name:'摩托车全年基础保养套餐', price:199, img:A+'real/products/bike-03.png', desc:'含 2 次机油更换工时费 + 全车点检 1 次。', specs:[['包含','2次换油+1次点检'],['有效期','12个月']], versions:['150cc以下适用','250cc以下适用'], colors:['通用'], stock:50}
+];
+const SPECIAL_SERVICES = [
+  ['交车培训服务','用户在购车时，经销商对用户进行操作、维护、保养、安全驾驶等各方面的指导和讲解，让用户快速了解摩托车，掌握摩托车维护保养常识。'],
+  ['全国联保服务','跨县级行政区域使用摩托车出现故障时，可在附近的服务网点享受三包维修服务。'],
+  ['紧急救援服务','在摩旅途中，因产品性能故障不能继续骑乘的情况下，可联系 400-700-3088 客服中心联系就近的服务网点提供救援服务。'],
+  ['备用车服务','由于产品性能故障，不能当天修复交付正常使用时，服务网点可为用户提供备用车使用服务。'],
+  ['主动关怀服务','一切以用户为本，在节假日、季节变化等节点，发送慰问、用车提醒；低电压等异常情况提供主动关怀。'],
+  ['临期点检服务','临近三包期时，可预约经销商，为全车进行免费检查、维护，排除故障隐患，延长使用寿命。'],
+  ['预约上门服务','摩托车出现故障不能出行，或者用户没有时间到维修站维修保养，可以致电客服，提供预约上门服务。'],
+  ['在线保修','为您提供快捷的一键报修服务，有任何故障，可提前预约，客服与技师进行预判并准备相关配件，节省您宝贵的时间。']
+];
+const WARRANTY_BENEFITS = [
+  ['原厂保障','经培训和认证的技师团队，使用原厂纯正零部件，不再有假冒伪劣的担忧。'],
+  ['修车省心','您的爱车在延保期间出现质量问题，直接送到延保定点的服务站，由专业维修人员解决，一步到位，为您省去维修的负担。'],
+  ['用车省钱','延保期间，涉及延保部分的零部件出现故障，配件费、工时费全部免费。'],
+  ['爱车保值','当您在延长保修服务期内转手时，延长保修服务也可轻松转让给新车主，让爱车更加保值。']
+];
+const POST_STATIONS = [
+  {route:'滇藏线 · 云南', items:[['昆明宏宗机车俱乐部','尹德龙','彩云北路与珥季路交叉口世纪金源酒店对面'],['大理市泰祥商贸有限公司','涂祥','大理市下关镇北区机电市场D区1幢1-2号'],['丽江古城区现代电动车专卖店','黄树东','丽江古城区寨后生态环保综合商贸城'],['香格里拉市阿九摩配店','李久生','香格里拉市康珠大道烟草小区对面'],['楚雄市鹿城镇锦发摩托车行','张世琼','楚雄市鹿城团结路18号祺祥苑小区2号商铺']]},
+  {route:'川藏线（317线） · 西藏', items:[['芒康驿站','王万明','芒康县明静路52号'],['昌都驿站','马嘛乃','昌都市卡若区海南街185号'],['林芝驿站','赵平平','西藏林芝八一镇广东路41号'],['拉萨驿站','李定勇','拉萨柳梧新区雪域天街1-38-45号'],['索县驿站','赵国云','那曲索县快修市场加油站旁']]},
+  {route:'川藏线（317线） · 四川', items:[['成都驿站','李超','成都市双流区九江镇西南摩托车展销中心18栋12号'],['金摩驿站','凌俊阵','成都市武侯区金花镇新川藏路78号金摩市场'],['郫都骑士驿站','曾强','成都郫都区红光镇高店路西段46号'],['都江堰驿站','党淼','成都市都江堰市奎光塔街道奎光路491、493号'],['茂县驿站','胡志远','四川阿坝州茂县凤仪镇']]}
+];
+const NEWS_LIST = [
+  {title:'SOR 骑士俱乐部 · 周末安驾训练营报名开启', date:'2026-12-20', tag:'资讯中心', body:'为帮助新手骑士打好基础、提升安全骑行意识，SOR 骑士俱乐部每周末开设小班制安驾训练营。课程涵盖慢速控车、紧急制动、弯道视线管理与雨天骑行技巧，持证教练现场指导，报名可在“我的客服”留言或在线下单。'},
+  {title:'摩托车冬季骑行与电瓶保养小贴士', date:'2026-12-12', tag:'保养手册', body:'冬季低温环境下，摩托车电瓶活性下降，长期停放建议断开负极或使用充电器定期补电。骑行前检查胎压与机油液位，热车 1–2 分钟再起步，避免急加速。'},
+  {title:'冬季摩旅路线分享：川西小环线骑行攻略', date:'2026-12-05', tag:'资讯中心', body:'川西小环线沿途风景壮丽，出发前请检查车辆灯光、刹车、链条与随车工具，备好防寒骑行服与雨衣，合理安排每日骑行里程，高原路段注意提前适应海拔。'},
+  {title:'新手骑士必看：D照考试流程详解', date:'2026-11-28', tag:'保养手册', body:'摩托车 D 照考试包含科目一理论、科目二场地驾驶技能、科目三道路驾驶技能与安全文明常识考试。报名后由驾校统一预约，跟着教练节奏练习即可稳步通过。'},
+  {title:'安驾课堂：紧急制动的正确姿势（视频图解）', date:'2026-11-18', tag:'保养视频', body:'紧急制动时应视线看向前方安全区域，身体重心稳定，先后刹再前刹协同发力，避免一把捏死导致轮胎抱死。详情可咨询客服获取完整教学视频。'}
+];
+
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
-let idx=0, startX=0, dragging=false, currentProduct=null, orderQty=1, orders=[], chatStarted=false, toastTimer=null, autoTimer=null;
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function toast(t){ const e=$('#toast'); e.textContent=t; e.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>e.classList.remove('show'),1700); }
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* 轮播 */
-$('#track').innerHTML = SLIDES.map((s,i)=>`<div class="slide"><img src="${s.img}" alt="">
-  <button class="hit hit-detail" data-i="${i}"></button>
-  ${s.rail?`<button class="hit hit-rail r1" data-menu="1"></button><button class="hit hit-rail r2" data-menu="1"></button><button class="hit hit-rail r3" data-menu="1"></button><button class="hit hit-rail r4" data-menu="1"></button>`:''}
-</div>`).join('');
-$$('.hit-detail').forEach(b=>b.addEventListener('click',()=>{ if(dragging)return; openSlide(Number(b.dataset.i)); }));
-$$('[data-menu]').forEach(b=>b.addEventListener('click',openMenu));
-$('#productGrid').innerHTML = PRODUCTS.map(p=>`<div class="pcard" data-id="${p.id}">
-  <img src="${p.img}" alt="${esc(p.name)}">
-  <div class="pinfo"><div class="pname">${esc(p.name)}</div><div class="pdesc">${esc(p.desc)}</div>
-  <div class="pfoot"><span class="pprice">¥${p.price}</span><span class="pbtn">查看</span></div></div></div>`).join('');
-$$('.pcard').forEach(el=>el.addEventListener('click',()=>openProduct(Number(el.dataset.id))));
-function move(step){
-  idx=(idx+step+SLIDES.length)%SLIDES.length;
-  $('#track').style.transform=`translateX(-${idx*100}%)`;
+let idx = 0, startX = 0, dragging = false, autoTimer = null, toastTimer = null;
+let currentProduct = null, orderQty = 1, buyForm = {version:'', color:''};
+let cart = [], orders = [], addresses = [], tickets = [], driveRecords = [];
+let curAddressIdx = 0, pendingCheckout = null, lastOrder = null;
+let chatStarted = false, loggedIn = false, userPhone = '', smsCode = '', smsTimer = null, captchaText = '';
+let orderFilter = '全部', curTicketTab = '三包政策', upkeepTab = '摩托车磨合期注意事项', newsTab = '资讯中心';
+
+const navStack = [];
+
+function toast(t){
+  const e = $('#toast');
+  e.textContent = t;
+  e.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => e.classList.remove('show'), 1900);
 }
-function startAuto(){ stopAuto(); autoTimer=setInterval(()=>{ if($('#viewHome').classList.contains('open')&&!dragging) move(1); },3500); }
-function stopAuto(){ if(autoTimer){ clearInterval(autoTimer); autoTimer=null; } }
-const car=$('#carousel');
-car.addEventListener('pointerdown',e=>{startX=e.clientX;dragging=false;$('#track').classList.add('dragging');stopAuto();});
-car.addEventListener('pointermove',e=>{if(startX&&Math.abs(e.clientX-startX)>8)dragging=true;});
-car.addEventListener('pointerup',e=>{const dx=e.clientX-startX;startX=0;$('#track').classList.remove('dragging');if(Math.abs(dx)>45)move(dx<0?1:-1);setTimeout(()=>{dragging=false;if(/MicroMessenger/i.test(navigator.userAgent) || location.search.indexOf('wx=1') >= 0){ document.body.classList.add('in-wechat'); }
-startAuto();},60);});
-car.addEventListener('pointercancel',()=>{startX=0;dragging=false;$('#track').classList.remove('dragging');if(/MicroMessenger/i.test(navigator.userAgent) || location.search.indexOf('wx=1') >= 0){ document.body.classList.add('in-wechat'); }
-startAuto();});
+function viewEl(name){ return $('#view' + name); }
 
-/* 页面切换 */
-function show(view,title,back,tab){
-  $$('.view').forEach(v=>v.classList.remove('open'));
-  $('#view'+view).classList.add('open');
-  $('#navTitle').textContent=title;
-  $('#backBtn').classList.toggle('show',!!back);
+function go(view, title, tab, replace){
+  const prev = $('.view.open');
+  if(!replace && prev){
+    const curId = prev.id.replace('view','');
+    if(curId !== view) navStack.push({view: curId, title: $('#navTitle').textContent, tab: $('.tabbar button.on') ? $('.tabbar button.on').dataset.tab : 'home'});
+  }
+  showView(view, title, tab);
+}
+function showView(view, title, tab){
+  $$('.view').forEach(v => v.classList.remove('open'));
+  const el = viewEl(view);
+  if(el) el.classList.add('open');
+  $('#navTitle').textContent = title || 'SOR 骑士俱乐部';
+  const isHome = view === 'Home';
+  $('#backBtn').classList.toggle('show', !isHome && navStack.length > 0);
+  $$('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === (tab || (view === 'TestDrive' ? 'testdrive' : 'home'))));
   $('#menu').classList.remove('open');
-  $$('.tabbar button').forEach(b=>b.classList.toggle('on', b.dataset.tab===(tab||'home')));
+  if(el) el.scrollTop = 0;
 }
-function openSlide(i){
-  $('#detailBody').innerHTML = `<img class="dimg" src="${SLIDES[i].img}" alt=""><div class="card"><div class="dname">SOR 骑士俱乐部</div><div class="ddesc">智泽星辉驾校 · 骑士培训、摩托车租车与车友活动。图片与介绍清晰展示，详情可咨询客服或预约试驾。</div></div>`;
-  currentProduct={id:0, name:'SOR 骑士俱乐部 · 咨询', price:0, img:SLIDES[i].img};
-  show('Detail','SOR 骑士俱乐部',true,'home');
-}
-function openProduct(id){
-  currentProduct = (typeof id === 'object') ? id : PRODUCTS.find(p=>p.id===id);
-  const recs = PRODUCTS.filter(p=>p.id!==currentProduct.id).slice(0,2);
-  const priceText = currentProduct.price > 0 ? '¥ ' + currentProduct.price.toLocaleString() : '价格详询';
-  $('#detailBody').innerHTML=`<img class="dimg" src="${currentProduct.img}" alt="">
-    <div class="card"><div class="dname">${esc(currentProduct.name)}</div>
-      <div class="ddesc" style="margin:0 0 8px">${esc(currentProduct.desc || '')}</div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px"><span class="dprice" style="margin:0">${priceText}</span>
-      <button class="btn primary" id="dBook" style="flex:none;height:36px;font-size:13px">预约试驾</button></div></div>
-    <div class="card">
-      <div style="display:flex;gap:16px;border-bottom:1px solid #eee;padding-bottom:10px;margin-bottom:10px">
-        <span class="dtab" data-tab="v" style="cursor:pointer">整车参数</span><span class="dtab" data-tab="e" style="cursor:pointer">发动机参数</span><span class="dtab" data-tab="b" style="cursor:pointer">基本配置</span>
-      </div>
-      <div id="dSpec"></div>
-    </div>
-    <div class="card"><div style="font-size:15px;font-weight:600;margin-bottom:8px">视频图库集锦</div>
-      <div style="display:flex;gap:8px"><img src="${currentProduct.img}" style="width:80px;height:56px;object-fit:contain;background:#f4f4f4;border-radius:6px"><img src="${PRODUCTS[0].img}" style="width:80px;height:56px;object-fit:contain;background:#f4f4f4;border-radius:6px"><img src="${PRODUCTS[3].img}" style="width:80px;height:56px;object-fit:contain;background:#f4f4f4;border-radius:6px"></div></div>
-    <div class="card"><div style="display:flex;justify-content:space-between;padding:8px 0;font-size:14px;cursor:pointer" id="finBtn"><span>金融服务</span><span style="color:#18964f">深入了解金融服务 ›</span></div>
-      <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:14px;border-top:1px solid #f3f3f3;cursor:pointer" id="upkeepBtn"><span>保养手册</span><span style="color:#555">›</span></div></div>
-    <div class="card"><div style="font-size:15px;font-weight:600;margin-bottom:8px">你可能感兴趣的</div>
-      ${recs.map(p=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid #f3f3f3"><span>${esc(p.name)}　<b>${p.price>0?'¥'+p.price:'详询'}</b></span><button class="btn ghost drec" data-id="${p.id}" style="height:28px;font-size:12px;padding:0 10px">探索详情</button></div>`).join('')}</div>`;
-  const SPECS = {
-    v: currentProduct.specs || [],
-    e: currentProduct.engine || [['排量','125–150cc'],['冷却方式','风冷'],['供油方式','电喷'],['启动方式','电启动']],
-    b: currentProduct.basic || [['制动方式','前碟后鼓'],['轮胎','真空胎'],['灯光','LED 大灯'],['其他','USB 充电接口']]
-  };
-  function renderSpec(tab){
-    $('#dSpec').innerHTML = (SPECS[tab]||currentProduct.specs).map(s=>`<div class="spec"><span>${s[0]}</span><span>${s[1]}</span></div>`).join('');
-    $$('.dtab').forEach(t=>t.style.color = t.dataset.tab===tab ? '#18964f' : '#555');
-  }
-  $$('.dtab').forEach(t=>t.addEventListener('click',()=>renderSpec(t.dataset.tab)));
-  renderSpec('v');
-  $('#dBook').addEventListener('click',()=>{ show('TestDrive','租车 · 买二手车',true,'testdrive'); });
-  $$('.drec').forEach(b=>b.addEventListener('click',()=>openProduct(Number(b.dataset.id))));
-  $('#finBtn').addEventListener('click',openFinance);
-  $('#upkeepBtn').addEventListener('click',openUpkeep);
-  show('Detail', currentProduct.name, true, 'home');
-}
-function openFinance(){
-  show('Sub','金融服务',true,'home');
-  const p = currentProduct && currentProduct.price > 0 ? currentProduct.price : 12800;
-  const calc = () => {
-    const down = Number($('#finDown').value) || 30;
-    const months = Number($('#finMonths').value) || 12;
-    const principal = Math.round(p * (1 - down/100));
-    $('#finCalc').innerHTML = `首付（${down}%）：¥ ${Math.round(p*down/100).toLocaleString()}<br>分期本金：¥ ${principal.toLocaleString()}　期数：${months} 期<br>参考月供：约 ¥ ${Math.round(principal/months).toLocaleString()} / 月`;
-  };
-  $('#subBody').innerHTML = `<div class="card"><div class="dname">摩托车分期金融服务</div><div class="ddesc">低首付、灵活期数，具体利率与审批以客服确认为准。</div>
-    <div class="field" style="margin-top:14px"><label>首付比例</label><select id="finDown" style="width:100%;height:40px;border:1px solid #e5e5e5;border-radius:6px;padding:0 10px"><option value="20">20%</option><option value="30" selected>30%</option><option value="50">50%</option></select></div>
-    <div class="field"><label>分期期数</label><select id="finMonths" style="width:100%;height:40px;border:1px solid #e5e5e5;border-radius:6px;padding:0 10px"><option value="6">6 期</option><option value="12" selected>12 期</option><option value="24">24 期</option><option value="36">36 期</option></select></div>
-    <div id="finCalc" style="font-size:14px;line-height:26px;color:#333;background:#f7f8f7;border-radius:6px;padding:12px;margin-bottom:12px"></div>
-    <button class="btn primary full" id="finConsult">咨询金融方案</button></div>`;
-  $('#finDown').addEventListener('change',calc); $('#finMonths').addEventListener('change',calc); calc();
-  $('#finConsult').addEventListener('click',()=>{ addChat('您好，我想咨询摩托车分期金融方案（首付与期数）',true); openService(); });
-}
-function openUpkeep(){
-  show('Sub','保养手册',true,'home');
-  const rows = [['磨合期（首次）','500 km','更换机油、检查螺丝紧固与刹车间隙'],['日常保养','每 1,500 km','更换机油、清洗空气滤芯'],['链条保养','每 500 km','清洁并润滑链条，检查松紧度'],['制动液检查','每 6 个月','检查液位与刹车手感'],['冷却液 / 轮胎','每次出行前','检查液位、胎压与胎面磨损']];
-  $('#subBody').innerHTML = `<div class="card"><div class="dname">日常保养建议</div>${rows.map(r=>`<div style="padding:10px 0;border-bottom:1px solid #f3f3f3;font-size:13px;line-height:22px"><b>${r[0]}（${r[1]}）</b><br><span style="color:#666">${r[2]}</span></div>`).join('')}
-    <button class="btn primary full" id="upkBtn" style="margin-top:14px">预约保养咨询</button></div>`;
-  $('#upkBtn').addEventListener('click',()=>{ addChat('您好，我想预约摩托车保养咨询',true); openService(); });
-}
-/* 客服 */
-function addChat(text, me){
-  const box=$('#chatBox'); const d=document.createElement('div'); d.className='msg'+(me?' me':'');
-  d.innerHTML=`<div class="ic">${me?'我':'客服'}</div><div class="bub">${esc(text)}</div>`;
-  box.appendChild(d); box.scrollTop=box.scrollHeight;
-}
-function openService(){
-  if(!chatStarted){ chatStarted=true; addChat('您好，欢迎咨询SOR 骑士俱乐部！报名、租车、产品下单都可以在这里咨询，客服可同步看到您的消息与订单。',false); }
-  show('Service','客服',true,'home');
-}
-$('#chatSend').addEventListener('click',()=>{
-  const v=$('#chatInput').value.trim(); if(!v)return; $('#chatInput').value=''; addChat(v,true);
-  setTimeout(()=>addChat('已收到，客服会尽快联系您确认报名/租车/下单事宜。',false),400);
+function goHome(){ navStack.length = 0; showView('Home', 'SOR 骑士俱乐部', 'home'); }
+$('#backBtn').addEventListener('click', () => {
+  const prev = navStack.pop();
+  if(prev){ showView(prev.view, prev.title, prev.tab); }
+  else { goHome(); }
 });
-$('#chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#chatSend').click();});
-/* 下单 */
-function openCheckout(item){ if(item) currentProduct=item; if(!currentProduct||!currentProduct.price)return; orderQty=1; renderCheckout(); show('Checkout', currentProduct.unit==='/月'||currentProduct.unit==='/天'?'租车下单':'下单结算',true,'testdrive'); }
-function renderCheckout(){
-  $('#checkoutBody').innerHTML=`<div class="card">
-    <div style="font-size:15px;font-weight:600;margin-bottom:10px">${esc(currentProduct.name)}</div>
-    <div class="spec"><span>单价</span><span>¥ ${currentProduct.price}</span></div>
-    <div class="spec"><span>数量</span><span class="qty"><button id="qm">−</button><b>${orderQty}</b><button id="qp">+</button></span></div>
-    <div class="spec" style="border:0"><span>合计</span><b style="font-size:18px">¥ ${currentProduct.price*orderQty}</b></div></div>
-    <div class="card">
-      <div class="field"><label>联系人</label><input id="bName" placeholder="请输入姓名"></div>
-      <div class="field"><label>联系电话</label><input id="bPhone" placeholder="请输入手机号"></div>
-      <div class="field"><label>收货地址</label><input id="bAddr" placeholder="请输入收货地址"></div>
-      <div class="field"><label>备注</label><input id="bNote" placeholder="选填，如尺码、班型、租车时间"></div>
-    </div>`;
-  $('#qm').addEventListener('click',()=>{orderQty=Math.max(1,orderQty-1);renderCheckout();});
-  $('#qp').addEventListener('click',()=>{orderQty=Math.min(20,orderQty+1);renderCheckout();});
+
+/* ================= 首页（保持不变） ================= */
+function renderHome(){
+  $('#track').innerHTML = SLIDES.map((s,i)=>`<div class="slide"><img src="${s.img}" alt="">
+    <button class="hit hit-detail" data-i="${i}" aria-label="探索详情"></button>
+    ${s.rail?`<button class="hit hit-rail r1" data-openmenu="1"></button><button class="hit hit-rail r2" data-openmenu="1"></button><button class="hit hit-rail r3" data-openmenu="1"></button><button class="hit hit-rail r4" data-openmenu="1"></button>`:''}
+  </div>`).join('');
+  $$('.hit-detail').forEach(b=>b.addEventListener('click',()=>{ if(!dragging) openSlideDetail(Number(b.dataset.i)); }));
+  $$('[data-openmenu]').forEach(b=>b.addEventListener('click',openMenu));
+  $('#productGrid').innerHTML = PRODUCTS.map(p=>`<div class="product pcard" data-id="${p.id}">
+    <div class="p-wrap"><img class="p-img" src="${p.img}" alt="${esc(p.name)}"><span class="p-badge">${p.badge}</span></div>
+    <div class="p-info"><div class="p-name">${esc(p.name)}</div><div class="p-desc">${esc(p.desc)}</div>
+    <div class="p-foot"><span class="p-price"><small>¥</small>${p.price.toLocaleString()}</span><span class="p-cta">查看</span></div></div>
+  </div>`).join('');
+  $$('#productGrid .product').forEach(el=>el.addEventListener('click',()=>openProduct(PRODUCTS.find(p=>p.id===Number(el.dataset.id)))));
 }
-$('#submitOrder').addEventListener('click',()=>{
-  const buyer=$('#bName').value.trim(), phone=$('#bPhone').value.trim(), addr=$('#bAddr').value.trim();
-  if(!buyer||!phone||!addr){ toast('请填写联系人、电话和地址'); return; }
-  orders.unshift({name:currentProduct.name, qty:orderQty, total:currentProduct.price*orderQty, buyer, phone, addr});
-  addChat(`新订单：${currentProduct.name} ×${orderQty}，联系人 ${buyer}（${phone}）`,false);
-  if(currentProduct && currentProduct.name && currentProduct.name.startsWith('购物车商品')){ cart = []; } toast('下单成功，客服已可查看');
-  renderOrders(); show('Orders','我的订单',true,'home');
-});
-function renderOrders(){
-  $('#ordersBody').innerHTML = orders.length ? orders.map(o=>`<div class="card">
-    <div style="display:flex;justify-content:space-between;font-weight:500;margin-bottom:8px"><span>${esc(o.name)}</span><span style="color:#18964f">待客服确认</span></div>
-    <div style="font-size:12px;color:#888;line-height:20px">数量：${o.qty}　合计：¥ ${o.total}<br>联系人：${esc(o.buyer)}　${esc(o.phone)}<br>地址：${esc(o.addr)}</div></div>`).join('')
-    : '<div class="empty">暂无订单</div>';
+function move(step){
+  idx = (idx + step + SLIDES.length) % SLIDES.length;
+  $('#track').style.transform = 'translateX(-' + (idx*100) + '%)';
 }
-/* 菜单 */
-function openMenu(){ $('#menu').classList.add('open'); }
-$('#menuBtn').addEventListener('click',openMenu);
-$('#menuClose').addEventListener('click',()=>$('#menu').classList.remove('open'));
-$('#mProducts').addEventListener('click',()=>{
-  $('#menu').classList.remove('open'); show('Sub','产品世界',true,'home');
-  const models = [
-    {name:'乐米', price:10999, img:SLIDES[0].img, desc:'越简单越快乐', specs:[['长x宽x高(mm)','2150x820x1190'],['轴距(mm)','1453'],['坐垫高度(mm)','690'],['整车整备质量(Kg)','119'],['最低离地间隙(mm)','135'],['油箱容积(L)','8']], engine:[['排量','125cc'],['冷却方式','风冷'],['变速方式','自动挡'],['供油方式','电喷']], basic:[['制动方式','前碟后鼓'],['轮胎','真空胎'],['灯光','LED 大灯'],['坐垫高度(mm)','690']]},
-    {name:'魔方Lite版', price:0, img:PRODUCTS[1].img, desc:'跨界自动挡', specs:[['车型','跨界自动挡'],['特色','轻巧易上手'],['咨询','客服可同步查看']]},
-    {name:'小熊', price:0, img:SLIDES[2].img, desc:'养成系潮玩坐骑', specs:[['车型','潮玩坐骑'],['排量','150cc'],['咨询','客服可同步查看']]},
-    {name:'YOMI', price:9988, img:SLIDES[1].img, desc:'自动挡巡航', specs:[['车型','自动挡巡航'],['排量','125cc'],['咨询','客服可同步查看']]},
-    {name:'魔方', price:0, img:PRODUCTS[0].img, desc:'跨界自动挡', specs:[['车型','跨界自动挡'],['特色','赛博萌宠'],['咨询','客服可同步查看']]},
-    {name:'YEMI', price:0, img:SLIDES[4].img, desc:'野趣无界 · 野米型动版', specs:[['车型','野趣无界'],['排量','150cc'],['咨询','客服可同步查看']]},
-    {name:'YAMI Plus', price:0, img:PRODUCTS[4].img, desc:'复古弯梁', specs:[['车型','复古弯梁'],['咨询','客服可同步查看']]},
-    {name:'250X', price:13680, img:PRODUCTS[1].img, desc:'正青春一起野', specs:[['车型','越野摩托'],['排量','250cc'],['咨询','客服可同步查看']]},
-    {name:'125ET小乔', price:0, img:PRODUCTS[2].img, desc:'城市通勤踏板', specs:[['车型','通勤踏板'],['排量','125cc'],['咨询','客服可同步查看']]}
-  ];
-  $('#subBody').innerHTML = `<div class="card"><div style="font-weight:600;margin-bottom:8px">潮派系列</div>
-    ${models.map((m,i)=>`<div class="mw-row" data-i="${i}" style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #f3f3f3;cursor:pointer"><span style="display:flex;align-items:center;gap:10px"><img src="${m.img}" style="width:56px;height:38px;object-fit:contain;background:#f4f4f4;border-radius:4px">${m.name}</span><span style="font-size:12px;color:#18964f">${m.price?('¥'+m.price+'　'):''}探索详情 ›</span></div>`).join('')}</div>`;
-  $$('.mw-row').forEach(el=>el.addEventListener('click',()=>openProduct(models[Number(el.dataset.i)])));
-});
-$$('.menu-row[data-type]').forEach(el=>el.addEventListener('click',()=>{
-  const t=el.dataset.type, title=el.dataset.title; $('#menu').classList.remove('open');
-  if(t==='orders'){ renderOrders(); show('Orders','我的订单',true,'home'); }
-  else if(t==='servicechat'){ openService(); }
-  else if(t==='mall'){ renderMall(); show('Mall','在线商城',true,'home'); }
-  else if(t==='cart'){ renderCart(); show('Cart','购物车',true,'home'); }
-  else if(t==='profile'){ renderProfile(); show('Profile','个人中心',true,'home'); }
-  else if(t==='newslist'){ show('Sub','新闻资讯',true,'home'); $('#subBody').innerHTML='<div class="card"><div style="font-size:14px;line-height:24px">宗申摩托官网 · 新闻资讯<br><span style="font-size:12px;color:#999">品牌动态、骑行活动与培训资讯</span></div></div>'; }
-  else if(t==="login"){ show("Sub","登录",true,"home"); $("#subBody").innerHTML=`<div class="card" style="text-align:center"><p style="margin-bottom:14px;color:#555">登录后可查看订单与地址</p><button class="btn primary full" id="wxLoginBtn">微信一键登录</button></div>`; $("#wxLoginBtn").addEventListener("click",()=>{ show("Profile","个人中心",true,"home"); }); }
-  else {
-    show('Sub',title,true,'home');
-    if(t==='service'){ $('#subBody').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f3f3f3;font-size:14px"><span>三包服务</span><span>›</span></div>
-      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f3f3f3;font-size:14px;color:#18964f"><span>特色服务</span><span>›</span></div>
-      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f3f3f3;font-size:14px"><span>延保服务</span><span>›</span></div>
-      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f3f3f3;font-size:14px"><span>爱车保养</span><span>›</span></div>
-      <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:14px"><span>摩旅驿站</span><span>›</span></div></div>
-      <div class="service-desc" style="padding:0 0 16px">${SERVICES[0]}</div><div class="service-grid" style="padding:0">${SERVICES[1].map(x=>`<div>${x}</div>`).join('')}</div>`; }
-    else if(t==='school'){ $('#subBody').innerHTML='<div class="card"><div class="dname">智泽星辉驾校</div><div class="ddesc">摩托车 D 照报名、培训与考试预约，教练一对一指导。报名可咨询客服或直接下单。</div></div>'; }
-    else if(t==='club'){ $('#subBody').innerHTML='<div class="card"><div class="dname">SOR 骑士俱乐部</div><div class="ddesc">参与周末骑行、安驾分享与车友活动，享车友专属优惠。</div></div>'; }
-    else if(t==='news'){ $('#subBody').innerHTML='<div class="card">'+['公司简介','荣誉','新闻资讯','联系我们','授权加盟'].map(x=>`<div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f3f3f3;font-size:14px"><span>${x}</span><span>›</span></div>`).join('')+'</div>'; }
-  }
-}));
-/* 试驾页：租车 / 买二手车 */
+function startAuto(){ stopAuto(); autoTimer = setInterval(()=>{ if($('#viewHome').classList.contains('open') && !dragging && !$('#menu').classList.contains('open')) move(1); }, 3500); }
+function stopAuto(){ if(autoTimer){ clearInterval(autoTimer); autoTimer = null; } }
+function initCarouselTouch(){
+  const car = $('#carousel');
+  car.addEventListener('pointerdown', e=>{ startX = e.clientX; dragging = false; $('#track').classList.add('dragging'); stopAuto(); });
+  car.addEventListener('pointermove', e=>{ if(startX && Math.abs(e.clientX-startX) > 8) dragging = true; });
+  car.addEventListener('pointerup', e=>{
+    const dx = e.clientX - startX; startX = 0;
+    $('#track').classList.remove('dragging');
+    if(Math.abs(dx) > 45) move(dx < 0 ? 1 : -1);
+    setTimeout(()=>{ dragging = false; startAuto(); }, 60);
+  });
+  car.addEventListener('pointercancel', ()=>{ startX = 0; dragging = false; $('#track').classList.remove('dragging'); startAuto(); });
+}
+function openSlideDetail(i){
+  const m = MODEL_CATALOG[i % MODEL_CATALOG.length];
+  openProduct({id:0, name:m.name, price:m.price, img:SLIDES[i].img, desc:m.desc, specs:m.specs, engine:m.engine, basic:m.basic, versions:['标准版'], colors:['标准'], stock:5}, true);
+}
+
+/* ================= 试驾（保持不变：租车 / 买二手车） ================= */
 function tdCard(item, type){
   return `<div class="td-card">
     <img class="td-img" src="${item.img}" alt="${esc(item.name)}">
@@ -474,94 +469,764 @@ function tdCard(item, type){
       <div class="td-meta">${esc(item.meta)}</div>
       <div class="td-price">¥${item.price}<small>${item.unit}</small></div>
       <div class="td-actions">
-        <button class="btn ghost" data-td-service="${esc(item.name)}">联系客服</button>
-        <button class="btn primary" data-td-order="${type}:${esc(item.name)}">${type==='rent'?'立即租车':'立即购买'}</button>
+        <button class="btn ghost" data-tds="${esc(item.name)}">联系客服</button>
+        <button class="btn primary" data-tdo="${type}:${esc(item.name)}">${type==='rent'?'立即租车':'立即购买'}</button>
       </div>
     </div>
   </div>`;
 }
-$('#tdRent').innerHTML = RENTALS.map(x=>tdCard(x,'rent')).join('');
-$('#tdUsed').innerHTML = USED.map(x=>tdCard(x,'used')).join('');
-$$('.td-tab').forEach(b=>b.addEventListener('click',()=>{
-  $$('.td-tab').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on');
-  $('#tdRent').style.display = b.dataset.td==='rent' ? 'block' : 'none';
-  $('#tdUsed').style.display = b.dataset.td==='used' ? 'block' : 'none';
-}));
-$$('[data-td-order]').forEach(b=>b.addEventListener('click',()=>{
-  const [type, ...rest] = b.dataset.tdOrder.split(':');
-  const name = rest.join(':');
-  const list = type==='rent' ? RENTALS : USED;
-  const item = list.find(x=>x.name===name);
-  openCheckout({name:item.name, price:item.price, img:item.img, unit:item.unit, desc:item.meta, specs:[['类型', type==='rent'?'租车':'二手车'],['说明', item.meta]]});
-}));
-$$('[data-td-service]').forEach(b=>b.addEventListener('click',()=>{
-  addChat('我想咨询：' + b.dataset.tdService, true);
-  openService();
-}));
-/* 底部与返回 */
-$('#backBtn').addEventListener('click',()=>show('Home','SOR 骑士俱乐部',false,'home'));
-$$('.tabbar button').forEach(b=>b.addEventListener('click',()=>{
-  if(b.dataset.tab==='home') show('Home','SOR 骑士俱乐部',false,'home');
-  else show('TestDrive','租车 · 买二手车',true,'testdrive');
-}));
-$('#detailOrder').addEventListener('click',openCheckout);
-$('#detailService').addEventListener('click',openService);
-/* 在线商城 / 购物车 / 个人中心 */
-let cart=[], loggedIn=false;
-function renderMall(){
-  $('#mallGrid').innerHTML = PRODUCTS.map(p=>`<div class="card" style="margin-bottom:10px;display:flex;gap:10px;align-items:center">
-    <img src="${p.img}" style="width:84px;height:64px;object-fit:contain;background:#f4f4f4;border-radius:6px">
-    <div style="flex:1;min-width:0"><div class="pname">${esc(p.name)}</div><div class="pprice">¥${p.price}</div></div>
-    <button class="btn ghost" data-add="${p.id}" style="height:32px;font-size:12px;padding:0 10px;flex:none">加入购物车</button>
-  </div>`).join('');
-  $$('[data-add]').forEach(b=>b.addEventListener('click',()=>{
-    const p=PRODUCTS.find(x=>x.id===Number(b.dataset.add));
-    const c=cart.find(x=>x.id===p.id); if(c) c.qty++; else cart.push({...p, qty:1});
-    toast('已加入购物车');
+function renderTestDrive(){
+  $('#tdRent').innerHTML = RENTALS.map(x=>tdCard(x,'rent')).join('');
+  $('#tdUsed').innerHTML = USED.map(x=>tdCard(x,'used')).join('');
+  $$('.td-tab').forEach(b=>b.addEventListener('click',()=>{
+    $$('.td-tab').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    $('#tdRent').style.display = b.dataset.td==='rent' ? 'block' : 'none';
+    $('#tdUsed').style.display = b.dataset.td==='used' ? 'block' : 'none';
+  }));
+  $$('[data-tdo]').forEach(b=>b.addEventListener('click',()=>{
+    const [type, ...rest] = b.dataset.tdo.split(':');
+    const name = rest.join(':');
+    const item = (type==='rent' ? RENTALS : USED).find(x=>x.name===name);
+    openProduct({id:0, name:item.name, price:item.price, img:item.img, desc:item.meta, specs:[['类型', type==='rent'?'租车':'二手车'],['说明',item.meta]], unit:item.unit, versions:['标准'], colors:['标准'], stock:3}, true);
+  }));
+  $$('[data-tds]').forEach(b=>b.addEventListener('click',()=>{
+    addChat('我想咨询：' + b.dataset.tds, true);
+    openService();
   }));
 }
-function renderCart(){
-  if(!cart.length){ $('#cartBody').innerHTML='<div class="empty">购物车是空的</div>'; $('#cartCheckout').style.display='none'; return; }
-  $('#cartCheckout').style.display='block';
-  $('#cartBody').innerHTML = cart.map(c=>`<div class="card" style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
-    <img src="${c.img}" style="width:72px;height:56px;object-fit:contain;background:#f4f4f4;border-radius:6px">
-    <div style="flex:1"><div class="pname">${esc(c.name)}</div><div style="font-size:13px">¥${c.price} × ${c.qty}</div></div>
-    <button class="btn ghost" data-del="${c.id}" style="height:30px;font-size:12px;padding:0 8px">删除</button></div>`).join('')
-    + `<div class="card" style="display:flex;justify-content:space-between"><span>合计</span><b>¥${cart.reduce((s,c)=>s+c.price*c.qty,0)}</b></div>`;
-  $$('[data-del]').forEach(b=>b.addEventListener('click',()=>{ cart=cart.filter(c=>c.id!==Number(b.dataset.del)); renderCart(); }));
+
+/* ================= 车型目录（潮派系列 9 款） ================= */
+const MODEL_CATALOG = [
+  {name:'乐米', price:10999, img:SLIDES[0].img, desc:'越简单越快乐', specs:[['长x宽x高(mm)','2150x820x1190'],['轴距(mm)','1453'],['坐垫高度(mm)','690'],['整车整备质量(Kg)','119'],['最低离地间隙(mm)','135'],['油箱容积(L)','8']], engine:[['排量','125cc'],['冷却方式','风冷'],['供油方式','电喷'],['变速方式','自动挡']], basic:[['制动方式','前碟后鼓'],['轮胎','真空胎'],['灯光','LED 大灯'],['座高','690mm']]},
+  {name:'YOMI', price:9988, img:SLIDES[1].img, desc:'自动挡巡航', specs:[['排量','125cc'],['车身形式','巡航车'],['座高','约700mm']], engine:[['排量','125cc'],['变速','CVT 自动挡'],['冷却','风冷']]},
+  {name:'小熊', price:10999, img:SLIDES[2].img, desc:'养成系潮玩坐骑 · ZS150', specs:[['排量','150cc'],['风格','潮玩复古'],['座高','720mm']]},
+  {name:'魔方CUBE', price:10999, img:SLIDES[3].img, desc:'跨界自动挡', specs:[['排量','150cc'],['变速','自动挡'],['风格','赛博跨界']]},
+  {name:'YEMI', price:0, img:SLIDES[4].img, desc:'野趣无界 · 野米型动版', specs:[['排量','150cc'],['风格','轻越野'] ]},
+  {name:'猎鹰 150ADV', price:0, img:SLIDES[5].img, desc:'都市轻探险踏板', specs:[['排量','150cc'],['类型','ADV 踏板'],['配置','智能感应灯']]},
+  {name:'魔方Lite版', price:0, img:A+'real/products/bike-02.png', desc:'跨界自动挡 Lite 版', specs:[['类型','跨界自动挡'],['定位','入门轻便']]},
+  {name:'YAMI Plus', price:0, img:A+'real/products/bike-03.png', desc:'复古弯梁系列', specs:[['类型','复古弯梁']]},
+  {name:'250X', price:13680, img:A+'real/products/bike-02.png', desc:'正青春一起野', specs:[['排量','250cc'],['类型','越野摩托']]},
+  {name:'125ET小乔', price:0, img:A+'real/products/bike-05.png', desc:'都市通勤踏板', specs:[['排量','125cc'],['类型','踏板车']]}
+];
+
+/* ================= 产品/详情（保留三参数页签、金融、保养、推荐） ================= */
+function openProduct(p, silent){
+  if(!p) return;
+  currentProduct = Object.assign({versions:['标准'], colors:['标准'], stock:10, specs:[], engine:null, basic:null}, p);
+  buyForm = {version: currentProduct.versions[0] || '标准', color: currentProduct.colors[0] || '标准'};
+  const recs = PRODUCTS.filter(x=>x.id !== currentProduct.id).slice(0,2);
+  $('#detailBody').innerHTML = `
+    <img class="dimg" src="${currentProduct.img}" alt="${esc(currentProduct.name)}">
+    <div class="card">
+      <div class="dname">${esc(currentProduct.name)}</div>
+      <div class="ddesc" style="margin:0 0 8px">${esc(currentProduct.desc || '')}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+        <span class="dprice" style="margin:0">${currentProduct.price>0 ? '¥ ' + currentProduct.price.toLocaleString() : '价格详询'}</span>
+        <span style="font-size:12px;color:#888">${currentProduct.stock > 0 ? '现货供应' : '暂无库存'}</span>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0">
+        <span style="color:#888;font-size:13px">版本</span>
+        <select id="buyVer" style="border:1px solid #eee;border-radius:6px;padding:5px 8px;font-size:13px">${currentProduct.versions.map(v=>`<option>${esc(v)}</option>`).join('')}</select>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0">
+        <span style="color:#888;font-size:13px">颜色</span>
+        <select id="buyCol" style="border:1px solid #eee;border-radius:6px;padding:5px 8px;font-size:13px">${currentProduct.colors.map(c=>`<option>${esc(c)}</option>`).join('')}</select>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;gap:16px;border-bottom:1px solid #eee;padding-bottom:10px;margin-bottom:8px">
+        <span class="dtab" data-tab="v" style="cursor:pointer">整车参数</span><span class="dtab" data-tab="e" style="cursor:pointer">发动机参数</span><span class="dtab" data-tab="b" style="cursor:pointer">基本配置</span>
+      </div>
+      <div id="dSpec"></div>
+    </div>
+    <div class="card"><div style="font-size:15px;font-weight:600;margin-bottom:8px">视频图库集锦</div>
+      <div style="display:flex;gap:8px;overflow:hidden">
+        <img src="${currentProduct.img}" style="width:31%;height:62px;object-fit:contain;background:#f4f4f4;border-radius:6px">
+        <img src="${PRODUCTS[0].img}" style="width:31%;height:62px;object-fit:contain;background:#f4f4f4;border-radius:6px">
+        <img src="${PRODUCTS[3].img}" style="width:31%;height:62px;object-fit:contain;background:#f4f4f4;border-radius:6px">
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:14px;cursor:pointer" id="finBtn"><span>金融服务</span><span style="color:#18964f">深入了解金融服务 ›</span></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:14px;border-top:1px solid #f3f3f3;cursor:pointer" id="upkeepBtn"><span>保养手册</span><span style="color:#555">›</span></div>
+    </div>
+    <div class="card"><div style="font-size:15px;font-weight:600;margin-bottom:8px">你可能感兴趣的</div>
+      ${recs.map(r=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid #f3f3f3"><span style="font-size:13px">${esc(r.name)}　<b>¥${r.price}</b></span><button class="btn ghost drec" data-id="${r.id}" style="height:28px;font-size:12px;padding:0 10px">探索详情</button></div>`).join('')}
+    </div>`;
+  const SPECS = {
+    v: currentProduct.specs && currentProduct.specs.length ? currentProduct.specs : [['规格','详见商品介绍']],
+    e: currentProduct.engine || [['排量','150cc'],['冷却方式','风冷'],['供油方式','电喷'],['启动方式','电启动']],
+    b: currentProduct.basic || [['制动方式','前后碟刹'],['轮胎','真空胎'],['灯光','LED 灯组'],['仪表','液晶仪表']]
+  };
+  function renderSpec(tab){
+    $('#dSpec').innerHTML = SPECS[tab].map(s=>`<div class="spec"><span>${s[0]}</span><span>${s[1]}</span></div>`).join('');
+    $$('.dtab').forEach(t=>t.style.color = t.dataset.tab===tab ? '#18964f' : '#555');
+  }
+  $$('.dtab').forEach(t=>t.addEventListener('click',()=>renderSpec(t.dataset.tab)));
+  renderSpec('v');
+  $('#buyVer').addEventListener('change', e=>buyForm.version = e.target.value);
+  $('#buyCol').addEventListener('change', e=>buyForm.color = e.target.value);
+  $('#finBtn').addEventListener('click', openFinance);
+  $('#upkeepBtn').addEventListener('click', ()=>openUpkeep());
+  $$('.drec').forEach(b=>b.addEventListener('click', ()=>openProduct(PRODUCTS.find(x=>x.id===Number(b.dataset.id)))));
+  $('#detailCart').onclick = ()=>{ addToCart(currentProduct); };
+  $('#detailOrder').onclick = ()=>{
+    if(!currentProduct.price){ toast('请联系客服咨询价格'); return; }
+    goCheckout([{name:currentProduct.name + '（' + buyForm.version + ' / ' + buyForm.color + '）', price:currentProduct.price, qty:1, img:currentProduct.img}]);
+  };
+  $('#detailService').onclick = openService;
+  go('Detail', currentProduct.name.length > 10 ? '详情' : currentProduct.name, 'home');
 }
-$('#cartCheckout').addEventListener('click',()=>{
-  if(!cart.length) return;
-  const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
-  openCheckout({name:'购物车商品（'+cart.map(c=>c.name+'×'+c.qty).join('、')+'）', price:total, img:cart[0].img, desc:'在线商城下单', specs:[['商品', cart.map(c=>c.name+'×'+c.qty).join('、')]]});
-});
+$('#detailOrder').parentElement.innerHTML = `<button class="btn ghost" id="detailService">联系客服</button><button class="btn ghost" id="detailCart">加入购物车</button><button class="btn primary" id="detailOrder">立即购买</button>`;
+
+/* ================= 在线商城 ================= */
+let mallCat = '全部', mallKw = '';
+function renderMall(){
+  const cats = ['全部','整车','骑行装备','改装配件','文化用品','其它'];
+  $('#mallCats').innerHTML = cats.map(c=>`<button class="mall-cat ${c===mallCat?'on':''}" data-c="${c}">${c}</button>`).join('');
+  $$('#mallCats .mall-cat').forEach(b=>b.addEventListener('click',()=>{ mallCat = b.dataset.c; renderMall(); }));
+  const list = MALL_ITEMS.filter(i=>(mallCat==='全部'||i.cat===mallCat) && (i.name+i.desc).includes(mallKw));
+  $('#mallGrid').innerHTML = list.length ? list.map(p=>`<div class="pcard">
+    <img src="${p.img}" style="cursor:pointer" data-mv="${p.id}" alt="${esc(p.name)}">
+    <div class="pinfo">
+      <div class="pname">${esc(p.name)}</div>
+      <div class="pdesc">${esc(p.desc)}</div>
+      <div class="pfoot"><span class="pprice">¥${p.price}</span><span style="font-size:11px;color:#888">${p.cat}</span></div>
+      <div class="td-actions">
+        <button class="btn ghost" data-madd="${p.id}" style="height:32px;font-size:12px">加购物车</button>
+        <button class="btn primary" data-mbuy="${p.id}" style="height:32px;font-size:12px">立即购买</button>
+      </div>
+    </div>
+  </div>`).join('') : '<div class="empty">没有找到相关商品</div>';
+  $$('[data-mv]').forEach(el=>el.addEventListener('click',()=>openProduct(MALL_ITEMS.find(x=>x.id===Number(el.dataset.mv)))));
+  $$('[data-madd]').forEach(b=>b.addEventListener('click',()=>addToCart(MALL_ITEMS.find(x=>x.id===Number(b.dataset.madd)))));
+  $$('[data-mbuy]').forEach(b=>b.addEventListener('click',()=>{
+    const p = MALL_ITEMS.find(x=>x.id===Number(b.dataset.mbuy));
+    goCheckout([{name:p.name, price:p.price, qty:1, img:p.img}]);
+  }));
+  updateCartBadge();
+}
+function addToCart(p){
+  const key = p.id + '|' + (buyForm.version||'') + '|' + (buyForm.color||'');
+  const ex = cart.find(c=>c.key===key);
+  if(ex) ex.qty++;
+  else cart.push({key, id:p.id, name:p.name, price:p.price, img:p.img, version:buyForm.version, color:buyForm.color, qty:1, checked:true});
+  updateCartBadge();
+  toast('添加购物车成功');
+}
+function updateCartBadge(){
+  const n = cart.reduce((s,c)=>s+c.qty,0);
+  const badge = $('#cartBadge');
+  if(badge){ badge.textContent = n > 99 ? '99+' : n; badge.style.display = n ? 'block' : 'none'; }
+}
+function renderCart(){
+  if(!cart.length){
+    $('#cartBody').innerHTML = '<div class="empty">购物车是空的<br><span style="font-size:12px;margin-top:8px;display:block">去在线商城挑选喜欢的商品吧</span></div>';
+    $('#cartBar').style.display = 'none';
+    return;
+  }
+  $('#cartBar').style.display = 'flex';
+  $('#cartBody').innerHTML = cart.map((c,i)=>`<div class="card cart-item">
+    <input type="checkbox" data-ck="${i}" ${c.checked?'checked':''} style="width:18px;height:18px;accent-color:#18964f">
+    <img src="${c.img}" alt="">
+    <div style="flex:1;min-width:0">
+      <div style="font-size:14px;font-weight:500">${esc(c.name)}</div>
+      <div style="font-size:11px;color:#999;margin:3px 0">${esc(c.version||'')} ${c.color?(' / '+esc(c.color)):''}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="font-size:15px">¥${c.price}</b>
+        <span class="qty"><button data-minus="${i}">−</button><span>${c.qty}</span><button data-plus="${i}">+</button></span>
+      </div>
+    </div>
+  </div>`).join('');
+  $$('[data-ck]').forEach(el=>el.addEventListener('change',()=>{ cart[Number(el.dataset.ck)].checked = el.checked; renderCart(); }));
+  $$('[data-minus]').forEach(b=>b.addEventListener('click',()=>{ const i=Number(b.dataset.minus); cart[i].qty = Math.max(1, cart[i].qty-1); renderCart(); }));
+  $$('[data-plus]').forEach(b=>b.addEventListener('click',()=>{ const i=Number(b.dataset.plus); cart[i].qty++; renderCart(); }));
+  const sel = cart.filter(c=>c.checked);
+  $('#cartTotal').textContent = '合计：¥' + sel.reduce((s,c)=>s+c.price*c.qty,0).toLocaleString();
+  $('#cartAll').checked = cart.every(c=>c.checked);
+}
+
+
+/* ================= 地址管理 ================= */
+function renderAddress(pickMode){
+  let html = `<div class="pad">`;
+  if(!addresses.length) html += '<div class="empty">暂无收货地址，请新增</div>';
+  addresses.forEach((a,i)=>{
+    html += `<div class="card" style="${i===curAddressIdx && pickMode ? 'border-color:#18964f' : ''}">
+      <div style="font-size:14px;font-weight:600">${esc(a.name)}　${esc(a.phone)} ${a.def?'<span style="font-size:11px;color:#18964f;border:1px solid #18964f;padding:1px 5px;border-radius:4px;margin-left:6px">默认</span>':''}</div>
+      <div style="font-size:12px;color:#666;margin-top:6px;line-height:20px">${esc(a.prov)}${esc(a.city)}${esc(a.dist)} ${esc(a.detail)}</div>
+      <div style="display:flex;gap:10px;margin-top:10px">
+        <button class="btn ghost" data-aedit="${i}" style="height:30px;font-size:12px">编辑</button>
+        <button class="btn ghost" data-adel="${i}" style="height:30px;font-size:12px">删除</button>
+        ${pickMode ? `<button class="btn primary" data-ause="${i}" style="height:30px;font-size:12px">使用此地址</button>` : (i!==curAddressIdx ? `<button class="btn ghost" data-adef="${i}" style="height:30px;font-size:12px">设为默认</button>` : '')}
+      </div>
+    </div>`;
+  });
+  html += `<button class="btn primary full" id="newAddrBtn">新增地址</button></div>`;
+  $('#addrBody').innerHTML = html;
+  $('#newAddrBtn').addEventListener('click',()=>openAddrForm(pickMode, -1));
+  $$('[data-aedit]').forEach(b=>b.addEventListener('click',()=>openAddrForm(pickMode, Number(b.dataset.aedit))));
+  $$('[data-adel]').forEach(b=>b.addEventListener('click',()=>{ addresses.splice(Number(b.dataset.adel),1); renderAddress(pickMode); }));
+  $$('[data-adef]').forEach(b=>b.addEventListener('click',()=>{ curAddressIdx = Number(b.dataset.adef); addresses.forEach((a,i)=>a.def = i===curAddressIdx); renderAddress(pickMode); }));
+  $$('[data-ause]').forEach(b=>b.addEventListener('click',()=>{ curAddressIdx = Number(b.dataset.ause); goCheckout(); }));
+}
+function openAddrForm(pickMode, idxEdit){
+  const a = idxEdit >= 0 ? addresses[idxEdit] : {name:'',phone:'',prov:'四川省',city:'成都市',dist:'武侯区',detail:'',def:false};
+  go('AddrForm', '新增地址', 'home');
+  $('#addrFormBody').innerHTML = `<div class="card">
+    <div class="field"><label>收货人姓名</label><input id="afName" placeholder="请输入姓名" value="${esc(a.name)}"></div>
+    <div class="field"><label>联系电话</label><input id="afPhone" placeholder="请输入电话号码" value="${esc(a.phone)}"></div>
+    <div class="field"><label>省 / 市 / 区县</label><div style="display:flex;gap:6px">
+      <select id="afProv" style="flex:1;height:40px;border:1px solid #e5e5e5;border-radius:6px"><option>四川省</option><option>重庆市</option><option>云南省</option><option>贵州省</option><option>广东省</option></select>
+      <input id="afCity" placeholder="市" value="${esc(a.city)}" style="flex:1;height:40px;border:1px solid #e5e5e5;border-radius:6px;padding:0 8px">
+      <input id="afDist" placeholder="区县" value="${esc(a.dist)}" style="flex:1;height:40px;border:1px solid #e5e5e5;border-radius:6px;padding:0 8px">
+    </div></div>
+    <div class="field"><label>详细地址</label><input id="afDetail" placeholder="请输入地址信息" value="${esc(a.detail)}"></div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#555"><input type="checkbox" id="afDef" ${a.def?'checked':''} style="accent-color:#18964f">设为默认地址</label>
+  </div>
+  <button class="btn primary full" id="afSave">保存地址</button>`;
+  $('#afProv').value = a.prov || '四川省';
+  $('#afSave').addEventListener('click',()=>{
+    const name = $('#afName').value.trim(), phone = $('#afPhone').value.trim(), detail = $('#afDetail').value.trim();
+    if(!name){ toast('请输入姓名'); return; }
+    if(!/^1\d{10}$/.test(phone)){ toast('请输入正确的电话号码'); return; }
+    if(!detail){ toast('请填写收货地址'); return; }
+    const obj = {name, phone, prov:$('#afProv').value, city:$('#afCity').value.trim(), dist:$('#afDist').value.trim(), detail, def:$('#afDef').checked};
+    if(idxEdit >= 0) addresses[idxEdit] = obj; else addresses.push(obj);
+    if(obj.def){ curAddressIdx = idxEdit >= 0 ? idxEdit : addresses.length - 1; addresses.forEach((x,i)=>x.def = i===curAddressIdx); }
+    toast('地址已保存');
+    if(pendingCheckout && pickMode) goCheckout();
+    else { renderAddress(false); showView('Address','收货地址','home'); }
+  });
+}
+
+/* ================= 下单结算与支付 ================= */
+function goCheckout(items, fromCart){
+  if(items && items.length) pendingCheckout = {items: items, fromCart: !!fromCart};
+  if(!pendingCheckout || !pendingCheckout.items || !pendingCheckout.items.length){ toast('请选择要购买的商品'); return; }
+  let total = pendingCheckout.items.reduce((s,c)=>s+c.price*c.qty,0);
+  const a = addresses[curAddressIdx];
+  $('#checkoutBody').innerHTML = `
+    <div class="card" style="cursor:pointer" id="ckAddr">
+      <div style="font-size:12px;color:#888;margin-bottom:6px">收货信息</div>
+      ${a ? `<div style="font-size:14px;font-weight:600">${esc(a.name)}　${esc(a.phone)}</div><div style="font-size:12px;color:#666;margin-top:4px;line-height:20px">${esc(a.prov)}${esc(a.city)}${esc(a.dist)} ${esc(a.detail)}</div>` : '<div style="font-size:13px;color:#18964f">+ 添加收货地址 / 到店自提信息</div>'}
+      <div style="text-align:right;color:#ccc;margin-top:4px">›</div>
+    </div>
+    <div class="card">
+      ${pendingCheckout.items.map(i=>`<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f5f5f5"><img src="${i.img}" style="width:60px;height:48px;object-fit:contain;background:#f4f4f4;border-radius:6px"><div style="flex:1"><div style="font-size:13px;font-weight:500">${esc(i.name)}</div><div style="font-size:12px;color:#888;margin-top:4px">¥${i.price} × ${i.qty}</div></div></div>`).join('')}
+      <div style="display:flex;justify-content:space-between;padding-top:10px;font-size:14px"><span>配送方式</span><span>顺丰 / EMS 包邮</span></div>
+      <div style="display:flex;justify-content:space-between;padding-top:8px;font-size:15px"><b>合计</b><b style="font-size:20px;color:#e04535">¥ ${total.toLocaleString()}</b></div>
+    </div>`;
+  $('#ckAddr').addEventListener('click',()=>{ renderAddress(true); go('Address','选择地址','home'); });
+  $('#checkoutBar').innerHTML = `<button class="btn primary full" id="toPayBtn">提交订单 · 去支付</button>`;
+  $('#toPayBtn').addEventListener('click',()=>createOrder(pendingCheckout.items, pendingCheckout.fromCart));
+  go('Checkout', '确认订单', 'home');
+}
+function createOrder(items, fromCart){
+  const total = items.reduce((s,c)=>s+c.price*c.qty,0);
+  const a = addresses[curAddressIdx] || {name:'到店自提/待确认', phone:'—', prov:'', city:'', dist:'', detail:'下单后客服联系确认地址'};
+  const order = {
+    no: 'ZS' + Date.now().toString().slice(-10),
+    items, total, addr:a, status:'待支付',
+    time: new Date().toLocaleString('zh-CN', {hour12:false})
+  };
+  orders.unshift(order);
+  lastOrder = order;
+  if(fromCart){ cart = cart.filter(c=>!c.checked); updateCartBadge(); }
+  addChat(`新订单：${items.map(i=>i.name+'×'+i.qty).join('、')}（订单号 ${order.no}，合计 ¥${total}），联系人 ${a.name}（${a.phone}）`, false);
+  renderPayment(order);
+  go('Payment', '收银台', 'home');
+}
+function renderPayment(order){
+  $('#payBody').innerHTML = `
+    <div class="card">
+      <div class="spec"><span>您的订单号</span><span>${order.no}</span></div>
+      <div class="spec"><span>订单金额</span><b style="color:#e04535;font-size:18px">¥ ${order.total.toLocaleString()}</b></div>
+      <div class="spec"><span>收货人</span><span>${esc(order.addr.name)}　${esc(order.addr.phone)}</span></div>
+      <div class="spec" style="border:0"><span>收货地址</span><span style="max-width:210px;text-align:right">${esc(order.addr.prov)}${esc(order.addr.city)}${esc(order.addr.dist)} ${esc(order.addr.detail)}</span></div>
+    </div>
+    <div class="card" style="font-size:12px;color:#666;line-height:20px">
+      <b style="color:#333">付款须知：</b><br>请您于期限内完成付款。付款后按商品约定发货/安排服务，完成后第一时间通知。<br><br>
+      <b style="color:#333">配送信息：</b><br>官方商城已开通顺丰速运、EMS 快递业务（仅限中国大陆），商城提供包邮服务；发货后第一时间通知，订单商品预计 2~7 天内到货。
+    </div>`;
+  $('#payBar').innerHTML = `<button class="btn primary full" id="confirmPayBtn">微信支付 ¥${order.total.toLocaleString()}</button>`;
+  $('#confirmPayBtn').addEventListener('click',()=>{
+    order.status = '待发货';
+    $('#paySuccessBody').innerHTML = `<div class="center-box" style="padding-top:50px">
+      <div style="width:64px;height:64px;border-radius:50%;background:#18964f;color:#fff;font-size:34px;line-height:64px;text-align:center;margin-bottom:16px">✓</div>
+      <h3 style="font-size:20px;font-weight:600">支付成功</h3>
+      <p style="font-size:13px;color:#888;margin-top:8px">订单号 ${order.no}　实付 ¥${order.total.toLocaleString()}</p>
+      <p style="font-size:12px;color:#18964f;margin-top:10px">订单已同步至客服</p>
+      <button class="btn primary" id="goMyOrders" style="margin-top:24px">查看我的订单</button>
+      <button class="btn ghost" id="backHomeBtn" style="margin-top:10px">返回首页</button>
+    </div>`;
+    $('#goMyOrders').addEventListener('click',()=>{ renderOrders(); go('Orders','我的订单','home'); });
+    $('#backHomeBtn').addEventListener('click',goHome);
+    go('PaySuccess', '支付成功', 'home');
+  });
+}
+
+/* ================= 我的订单 ================= */
+function renderOrders(){
+  const statuses = ['全部','待支付','待发货','已完成','交易关闭'];
+  const list = orders.filter(o=>orderFilter==='全部' || o.status===orderFilter);
+  $('#orderTabs').innerHTML = statuses.map(s=>`<button class="mall-cat ${s===orderFilter?'on':''}" data-os="${s}">${s}</button>`).join('');
+  $$('[data-os]').forEach(b=>b.addEventListener('click',()=>{ orderFilter = b.dataset.os; renderOrders(); }));
+  $('#ordersBody').innerHTML = list.length ? list.map((o)=>{
+    const oi = orders.indexOf(o);
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:#888;margin-bottom:8px"><span>订单号 ${o.no}</span><b style="color:${o.status==='交易关闭'?'#999':'#18964f'}">${o.status}</b></div>
+      ${o.items.map(i=>`<div style="display:flex;gap:10px;padding:6px 0"><img src="${i.img}" style="width:54px;height:42px;object-fit:contain;background:#f4f4f4;border-radius:6px"><div style="flex:1;font-size:13px">${esc(i.name)}<div style="font-size:12px;color:#888">¥${i.price} × ${i.qty}</div></div></div>`).join('')}
+      <div style="text-align:right;font-size:14px;font-weight:600;padding-top:6px;border-top:1px solid #f3f3f3">合计：¥${o.total.toLocaleString()}</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
+        ${o.status==='待支付' ? `<button class="btn ghost" data-cancel="${oi}" style="height:30px;font-size:12px">取消订单</button><button class="btn primary" data-pay="${oi}" style="height:30px;font-size:12px">立即付款</button>` : ''}
+        ${o.status!=='交易关闭' ? `<button class="btn ghost" data-cs="${oi}" style="height:30px;font-size:12px">联系客服</button>` : ''}
+      </div>
+    </div>`;
+  }).join('') : '<div class="empty">暂无相关订单</div>';
+  $$('[data-pay]').forEach(b=>b.addEventListener('click',()=>{ renderPayment(orders[Number(b.dataset.pay)]); go('Payment','收银台','home'); }));
+  $$('[data-cancel]').forEach(b=>b.addEventListener('click',()=>{ orders[Number(b.dataset.cancel)].status='交易关闭'; renderOrders(); toast('订单已取消'); }));
+  $$('[data-cs]').forEach(b=>b.addEventListener('click',openService));
+}
+
+/* ================= 客服 ================= */
+function addChat(text, me){
+  const box = $('#chatBox');
+  const d = document.createElement('div');
+  d.className = 'msg' + (me ? ' me' : '');
+  d.innerHTML = `<div class="ic">${me?'我':'客服'}</div><div class="bub">${esc(text)}</div>`;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+function openService(){
+  if(!chatStarted){
+    chatStarted = true;
+    addChat('您好，欢迎咨询 SOR 骑士俱乐部！报名、租车、买车、售后保修都可以在这里留言，客服可同步看到您的咨询与订单。', false);
+  }
+  go('Service', '在线客服', 'home');
+}
+function sendChat(){
+  const v = $('#chatInput').value.trim();
+  if(!v) return;
+  $('#chatInput').value = '';
+  addChat(v, true);
+  setTimeout(()=>addChat('已收到您的留言，客服会尽快与您联系。如需紧急救援可拨打服务热线 400-700-3088。', false), 450);
+}
+$('#chatSend').addEventListener('click', sendChat);
+$('#chatInput').addEventListener('keydown', e=>{ if(e.key==='Enter') sendChat(); });
+
+/* ================= 个人中心 / 登录 ================= */
 function renderProfile(){
-  if(!loggedIn){
-    $('#profileBody').innerHTML = `<div class="card" style="text-align:center"><img src="miniprogram/assets/sor-logo-with-text.png" style="width:70px;border-radius:12px;margin-bottom:10px"><div class="dname">登录 SOR 骑士俱乐部</div><div class="ddesc">登录后可查看订单、试驾记录与地址</div>
-      <input id="loginPhone" placeholder="请输入手机号" style="width:100%;height:40px;border:1px solid #e5e5e5;border-radius:6px;padding:0 12px;margin:12px 0;outline:none">
-      <button class="btn primary full" id="doLogin">登录</button></div>`;
-    $('#doLogin').addEventListener('click',()=>{ const v=$('#loginPhone').value.trim(); if(!/^1\d{10}$/.test(v)){ toast('请输入11位手机号'); return; } loggedIn=true; toast('登录成功'); renderProfile(); });
-  } else {
-    $('#profileBody').innerHTML = `<div class="card" style="display:flex;gap:12px;align-items:center"><img src="miniprogram/assets/sor-logo-with-text.png" style="width:56px;border-radius:10px"><div><div class="dname" style="margin:0">已登录会员</div><div class="ddesc" style="margin:4px 0 0">SOR 骑士俱乐部</div></div></div>
-      <div class="card">
-        <div class="row2" id="pfOrders"><span>我的订单</span><span>${orders.length} 笔 ›</span></div>
-        <div class="row2" id="pfDrive"><span>试驾记录</span><span>›</span></div>
-        <div class="row2" id="pfAddr"><span>收货地址</span><span>管理 ›</span></div>
-        <div class="row2" id="pfCoupon"><span>优惠券</span><span>0 张 ›</span></div>
-        <div class="row2" id="pfService"><span>联系客服</span><span>›</span></div>
-      </div><button class="btn full" id="logoutBtn">退出登录</button>`;
-    $('#pfOrders').addEventListener('click',()=>{ renderOrders(); show('Orders','我的订单',true,'home'); });
-    $('#pfDrive').addEventListener('click',()=>{ toast('暂无试驾预约记录'); });
-    $('#pfAddr').addEventListener('click',()=>{ show('Sub','收货地址',true,'home'); $('#subBody').innerHTML='<div class="card"><div class="field"><label>收货人</label><input id="adName"></div><div class="field"><label>电话</label><input id="adPhone"></div><div class="field"><label>详细地址</label><input id="adAddr"></div><button class="btn primary full" id="saveAddr">保存</button></div>'; $('#saveAddr').addEventListener('click',()=>{ const n=$('#adName').value.trim(); if(n){ toast('地址已保存'); } });; });
-    $('#pfCoupon').addEventListener('click',()=>{ toast('暂无优惠券'); });
-    $('#pfService').addEventListener('click',openService);
-    $('#logoutBtn').addEventListener('click',()=>{ loggedIn=false; toast('已退出登录'); renderProfile(); });
+  const pendPay = orders.filter(o=>o.status==='待支付').length;
+  const pendShip = orders.filter(o=>o.status==='待发货').length;
+  const tools = [
+    [ICON+'user_order.png','我的订单',()=>{ orderFilter='全部'; renderOrders(); go('Orders','我的订单','home'); }],
+    [ICON+'user_drive.png','我的试驾/租车',()=>renderDriveRecords()],
+    [ICON+'user_account.png','收货地址',()=>{ renderAddress(false); go('Address','收货地址','home'); }],
+    [ICON+'user_securities.png','三包与保修',()=>openSpecialService('三包服务')],
+    [ICON+'user_feedback.png','意见反馈',()=>openFeedback()],
+    [ICON+'user_service.png','联系客服',openService]
+  ];
+  $('#profileBody').innerHTML = `
+    <div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:12px">
+      <img src="${A}sor-logo-with-text.png" style="width:60px;height:60px;border-radius:12px;object-fit:cover">
+      <div style="flex:1">
+        <div style="font-size:17px;font-weight:600">${loggedIn ? '骑士会员 ' + userPhone.slice(0,3) + '****' + userPhone.slice(7) : '未登录'}</div>
+        <div style="font-size:12px;color:#888;margin-top:4px">SOR 骑士俱乐部</div>
+      </div>
+      <button class="btn ${loggedIn?'ghost':'primary'}" id="pfLoginBtn" style="height:32px;font-size:12px">${loggedIn?'退出':'登录'}</button>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:14px">我的订单</b><span style="font-size:12px;color:#18964f;cursor:pointer" id="pfAllOrders">查看全部 ›</span></div>
+      <div style="display:flex;text-align:center;font-size:12px;color:#555">
+        <div style="flex:1;cursor:pointer" data-pf="待支付">待支付<br><b style="color:#e04535">${pendPay}</b></div>
+        <div style="flex:1;cursor:pointer" data-pf="待发货">待发货<br><b style="color:#e04535">${pendShip}</b></div>
+        <div style="flex:1;cursor:pointer" data-pf="已完成">已完成<br><b>${orders.filter(o=>o.status==='已完成').length}</b></div>
+        <div style="flex:1;cursor:pointer" data-pf="全部">全部订单</div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;text-align:center">
+        ${tools.map((t,i)=>`<div class="pf-tool" data-t="${i}" style="cursor:pointer"><img src="${t[0]}" style="width:30px;height:30px;object-fit:contain"><div style="font-size:12px;color:#444;margin-top:5px">${t[1]}</div></div>`).join('')}
+      </div>
+    </div>`;
+  $('#pfLoginBtn').addEventListener('click',()=>{
+    if(loggedIn){ loggedIn = false; toast('已退出登录'); renderProfile(); }
+    else openLogin();
+  });
+  $('#pfAllOrders').addEventListener('click',()=>{ orderFilter='全部'; renderOrders(); go('Orders','我的订单','home'); });
+  $$('[data-pf]').forEach(el=>el.addEventListener('click',()=>{ orderFilter = el.dataset.pf; renderOrders(); go('Orders','我的订单','home'); }));
+  $$('.pf-tool').forEach(el=>el.addEventListener('click',()=>tools[Number(el.dataset.t)][2]()));
+}
+function renderDriveRecords(){
+  $('#subBody').innerHTML = driveRecords.length ? driveRecords.map(d=>`<div class="card"><b>${esc(d.name)}</b><div style="font-size:12px;color:#888;margin-top:6px">${esc(d.time)}</div></div>`).join('') : '<div class="empty">暂无试驾/租车记录<br><span style="font-size:12px">可在「试驾」页预约租车</span></div>';
+  go('Sub', '试驾/租车记录', 'home');
+}
+function openFeedback(){
+  go('Sub', '意见反馈', 'home');
+  $('#subBody').innerHTML = `<div class="card"><div class="field"><label>反馈内容</label><input id="fbText" placeholder="请输入您的意见或建议"></div><div class="field"><label>联系电话</label><input id="fbPhone" placeholder="方便我们回复您" value="${esc(userPhone)}"></div><button class="btn primary full" id="fbSubmit">提交反馈</button></div>`;
+  $('#fbSubmit').addEventListener('click',()=>{
+    if(!$('#fbText').value.trim()){ toast('请输入反馈内容'); return; }
+    tickets.push({type:'意见反馈', text:$('#fbText').value.trim(), status:'待处理'});
+    toast('感谢您的反馈'); goHome();
+  });
+}
+function drawCaptcha(){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  captchaText = '';
+  for(let i=0;i<4;i++) captchaText += chars[Math.floor(Math.random()*chars.length)];
+  const cv = $('#capCanvas');
+  if(!cv) return;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#f4f5f7'; ctx.fillRect(0,0,cv.width,cv.height);
+  for(let i=0;i<4;i++){
+    ctx.save();
+    ctx.translate(16+i*24, 22);
+    ctx.rotate((Math.random()-0.5)*0.5);
+    ctx.font = 'bold 20px Arial';
+    ctx.fillStyle = ['#18964f','#333','#e07b1a','#2b6cb0'][i];
+    ctx.fillText(captchaText[i], -7, 6);
+    ctx.restore();
+  }
+  ctx.strokeStyle = 'rgba(24,150,79,.3)';
+  for(let i=0;i<3;i++){ ctx.beginPath(); ctx.moveTo(Math.random()*100, Math.random()*36); ctx.lineTo(Math.random()*100, Math.random()*36); ctx.stroke(); }
+}
+function openLogin(){
+  go('Login', '登录', 'home');
+  $('#loginBody').innerHTML = `
+    <div style="text-align:center;padding:18px 0"><img src="${A}sor-logo-with-text.png" style="width:78px;height:88px;border-radius:12px"></div>
+    <div class="card">
+      <div class="field"><label>手机号</label><input id="lgPhone" placeholder="请输入手机号" maxlength="11" value="${esc(userPhone)}"></div>
+      <div class="field"><label>图形验证码</label><div style="display:flex;gap:10px;align-items:center">
+        <input id="lgCap" placeholder="请输入图形验证码" style="flex:1">
+        <canvas id="capCanvas" width="106" height="38" style="border-radius:6px;cursor:pointer" title="点击换一张"></canvas>
+      </div></div>
+      <div class="field"><label>手机验证码</label><div style="display:flex;gap:8px">
+        <input id="lgSms" placeholder="请输入手机验证码" style="flex:1">
+        <button class="btn ghost" id="getSmsBtn" style="height:40px;font-size:12px;padding:0 10px;white-space:nowrap">获取验证码</button>
+      </div></div>
+      <button class="btn primary full" id="doLoginBtn">登录</button>
+      <p style="font-size:11px;color:#aaa;text-align:center;margin-top:10px">未注册手机号验证通过后自动创建会员账号</p>
+    </div>`;
+  drawCaptcha();
+  $('#capCanvas').addEventListener('click', drawCaptcha);
+  $('#getSmsBtn').addEventListener('click',()=>{
+    const p = $('#lgPhone').value.trim();
+    if(!/^1\d{10}$/.test(p)){ toast('请先填写手机号码'); return; }
+    const c = $('#lgCap').value.trim().toUpperCase();
+    if(!c){ toast('请先填写图形码'); return; }
+    if(c !== captchaText){ toast('图形验证码不正确'); drawCaptcha(); return; }
+    smsCode = String(Math.floor(1000 + Math.random()*9000));
+    toast('演示验证码：' + smsCode);
+    let sec = 60;
+    clearInterval(smsTimer);
+    smsTimer = setInterval(()=>{
+      sec--;
+      const btn = $('#getSmsBtn');
+      if(!btn || sec <= 0){ clearInterval(smsTimer); if(btn) btn.textContent = '重新获取'; return; }
+      btn.textContent = sec + 's 后重发';
+    }, 1000);
+  });
+  $('#doLoginBtn').addEventListener('click',()=>{
+    const p = $('#lgPhone').value.trim();
+    if(!/^1\d{10}$/.test(p)){ toast('请输入正确的手机号'); return; }
+    if(!smsCode || $('#lgSms').value.trim() !== smsCode){ toast('请输入正确的手机验证码'); return; }
+    userPhone = p; loggedIn = true;
+    toast('登录成功');
+    renderProfile();
+    showView('Profile', '个人中心', 'home');
+  });
+}
+
+/* ================= 目标小程序各栏目（真实字段与文案） ================= */
+function openInfo(title, html){
+  go('Sub', title, 'home');
+  $('#subTitle') && ($('#subTitle').textContent = title);
+  $('#subBody').innerHTML = html;
+}
+function openModelList(mode){
+  if(mode === '排量'){
+    openInfo('按排量查看', `<div class="card">${[['125cc 及以下',[0,1,7,9]],['125–150cc',[2,3,4,5,6]],['250cc',[8]]].map(g=>`<div style="font-size:14px;font-weight:600;padding:8px 0;border-bottom:1px solid #f3f3f3">${g[0]}</div>` + g[1].map(i=>`<div class="mw-pick" data-n="${MODEL_CATALOG[i].name}" style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f7f7f7;cursor:pointer"><span style="font-size:13px">${MODEL_CATALOG[i].name}</span><span style="font-size:12px;color:#18964f">${MODEL_CATALOG[i].price?'¥'+MODEL_CATALOG[i].price:'详询'} ›</span></div>`).join('')).join('')}</div>`);
+    $$('.mw-pick').forEach(el=>el.addEventListener('click',()=>openProduct(MODEL_CATALOG.find(m=>m.name===el.dataset.n))));
+    return;
+  }
+  openInfo('按车系查看', `<div class="card"><div style="font-size:14px;font-weight:600;margin-bottom:6px">潮派系列</div>
+    ${MODEL_CATALOG.map((m,i)=>`<div class="mw-pick2" data-i="${i}" style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f5f5f5;cursor:pointer">
+      <span style="display:flex;align-items:center;gap:10px;font-size:13px"><img src="${m.img}" style="width:62px;height:40px;object-fit:contain;background:#f4f4f4;border-radius:4px">${m.name}</span>
+      <span style="font-size:12px;color:#18964f">${m.price?('¥'+m.price+'　'):''}探索详情 ›</span></div>`).join('')}
+    </div>`);
+  $$('.mw-pick2').forEach(el=>el.addEventListener('click',()=>openProduct(MODEL_CATALOG[Number(el.dataset.i)])));
+}
+function openSpecialService(which){
+  if(which === '特色服务'){
+    openInfo('特色服务', `<div class="tab-pills">${SPECIAL_SERVICES.map((s,i)=>`<button class="mall-cat ${i===0?'on':''}" data-sp="${i}">${s[0]}</button>`).join('')}</div>
+      <div class="card" id="spDetail"></div>`);
+    const renderSp = i => { $('#spDetail').innerHTML = `<div class="dname">${SPECIAL_SERVICES[i][0]}</div><div class="ddesc" style="margin-top:10px">${SPECIAL_SERVICES[i][1]}</div><button class="btn primary full" id="spConsult" style="margin-top:16px">咨询 / 预约此服务</button>`; $('#spConsult').addEventListener('click',()=>{ addChat('我想咨询：' + SPECIAL_SERVICES[i][0], true); openService(); }); };
+    renderSp(0);
+    $$('[data-sp]').forEach(b=>b.addEventListener('click',()=>{
+      $$('[data-sp]').forEach(x=>x.classList.remove('on')); b.classList.add('on'); renderSp(Number(b.dataset.sp));
+    }));
+    return;
+  }
+  if(which === '延保服务'){
+    openInfo('延保服务', `${WARRANTY_BENEFITS.map(w=>`<div class="card"><div class="dname" style="font-size:16px">${w[0]}</div><div class="ddesc" style="margin-top:6px">${w[1]}</div></div>`).join('')}
+      <div class="card"><div style="font-size:16px;font-weight:600;margin-bottom:12px">我要延保</div>
+        <div class="field"><label>姓名</label><input id="wbName" placeholder="请输入姓名"></div>
+        <div class="field"><label>手机号</label><input id="wbPhone" placeholder="请输入手机号"></div>
+        <div class="field"><label>车型</label><input id="wbModel" placeholder="请输入车型"></div>
+        <div class="field"><label>购买时间</label><input id="wbDate" type="date"></div>
+        <button class="btn primary full" id="wbSubmit">提交延保申请</button>
+      </div>`);
+    $('#wbSubmit').addEventListener('click',()=>{
+      if(!$('#wbName').value.trim()){ toast('请输入姓名'); return; }
+      if(!/^1\d{10}$/.test($('#wbPhone').value.trim())){ toast('请输入正确的手机号码'); return; }
+      tickets.push({type:'延保申请', text:$('#wbModel').value, status:'待处理'});
+      toast('提交成功，客服将与您联系');
+      goHome();
+    });
+    return;
+  }
+  if(which === '爱车保养'){
+    const tabs = ['摩托车磨合期注意事项','保养周期','摩托车使用注意事项'];
+    const content = {
+      '摩托车磨合期注意事项': [['磨合里程','新车前 500–1000 公里为磨合期'],['油门控制','避免长时间全油门或高转速行驶，发动机转速不宜过高'],['载重控制','磨合期内避免超载或长时间负重爬坡'],['机油检查','首次保养（约 500 公里）及时更换机油并检查紧固件']],
+      '保养周期': [['500 km','首次更换机油、清洗滤网、全车点检'],['1500 km','更换机油、清洁空气滤芯、检查链条与刹车'],['3000 km','更换机油及滤芯、检查火花塞与制动系统'],['每 500 km','链条清洁润滑、检查胎压与灯光']],
+      '摩托车使用注意事项': [['出行前','检查轮胎气压、刹车手感、灯光与后视镜'],['骑行中','遵守交通规则，佩戴合格头盔与护具'],['停放','停放于干燥通风处，长期停放每月启动或补充充电'],['异常','如出现异响、漏油或故障灯亮，请及时在线保修']]
+    };
+    openInfo('爱车保养', `<div class="tab-pills">${tabs.map((t,i)=>`<button class="mall-cat ${i===0?'on':''}" data-ut="${t}">${t}</button>`).join('')}</div><div class="card" id="upBody"></div>`);
+    const renderUp = t => { $('#upBody').innerHTML = `<div style="font-size:15px;font-weight:600;margin-bottom:8px">${t}</div>` + content[t].map(r=>`<div class="spec"><span>${r[0]}</span><span>${r[1]}</span></div>`).join(''); };
+    renderUp(tabs[0]);
+    $$('[data-ut]').forEach(b=>b.addEventListener('click',()=>{ $$('[data-ut]').forEach(x=>x.classList.remove('on')); b.classList.add('on'); renderUp(b.dataset.ut); }));
+    return;
+  }
+  if(which === '摩旅驿站'){
+    openInfo('摩旅驿站', `<div class="card" style="font-size:13px;color:#555;line-height:22px;margin-bottom:12px">沿川藏、滇藏等摩旅线路设立的驿站服务点，提供车辆检修、补给与救援支持。</div>` +
+      POST_STATIONS.map(g=>`<div class="card"><div style="font-size:15px;font-weight:600;color:#18964f;margin-bottom:8px">${g.route}</div>${g.items.map(it=>`<div style="padding:8px 0;border-bottom:1px solid #f5f5f5"><div style="font-size:13px;font-weight:600">${it[0]}</div><div style="font-size:12px;color:#666;margin-top:3px">${it[2]}</div><div style="font-size:12px;color:#888">联系人：${it[1]}</div></div>`).join('')}</div>`).join(''));
+    return;
+  }
+  if(which === '配件查询'){
+    openInfo('部件真伪查询', `<div class="card"><div style="font-size:15px;font-weight:600;margin-bottom:10px">部件真伪查询</div><div class="field"><label>配件防伪编码</label><input id="ptCode" placeholder="请输入配件包装上的防伪编码"></div><button class="btn primary full" id="ptBtn">立即查询</button><div id="ptRes" style="margin-top:12px;font-size:13px;line-height:22px;color:#555"></div></div>`);
+    $('#ptBtn').addEventListener('click',()=>{
+      const c = $('#ptCode').value.trim();
+      if(c.length < 6){ toast('请输入完整编码（至少6位）'); return; }
+      $('#ptRes').innerHTML = `<div style="background:#f0faf4;border:1px solid #c6ebd7;border-radius:8px;padding:12px;color:#18964f"><b>查询已提交</b><br>编码 ${esc(c)} 已记录，客服将核对原厂配件溯源信息并与您确认。</div>`;
+    });
+    return;
+  }
+  if(which === '在线保修'){
+    openInfo('在线保修', `<div class="card"><div style="font-size:15px;font-weight:600;margin-bottom:10px">在线报修 / 三包服务申请</div>
+      <div class="field"><label>姓名</label><input id="asName" placeholder="请输入姓名"></div>
+      <div class="field"><label>选择车型</label><input id="asModel" placeholder="请选择车型"></div>
+      <div class="field"><label>电话号码</label><input id="asPhone" placeholder="请输入电话号码"></div>
+      <div class="field"><label>行驶公里数</label><input id="asKm" placeholder="请输入行驶公里数"></div>
+      <div class="field"><label>发动机号</label><input id="asEng" placeholder="请输入发动机号"></div>
+      <div class="field"><label>车架号</label><input id="asVin" placeholder="请输入车架号"></div>
+      <div class="field"><label>购车时间</label><input id="asBuyDate" type="date"></div>
+      <div class="field"><label>问题描述</label><input id="asDesc" placeholder="请输入问题描述"></div>
+      <button class="btn primary full" id="asSubmit">提交在线保修</button>
+    </div>`);
+    $('#asSubmit').addEventListener('click',()=>{
+      if(!$('#asName').value.trim()){ toast('请输入姓名'); return; }
+      if(!/^1\d{10}$/.test($('#asPhone').value.trim())){ toast('请输入正确的电话号码'); return; }
+      if(!$('#asDesc').value.trim()){ toast('请输入问题描述'); return; }
+      tickets.push({type:'在线保修', text:$('#asModel').value + '：' + $('#asDesc').value.trim(), status:'待处理'});
+      addChat('新在线保修工单：' + $('#asModel').value + '，问题：' + $('#asDesc').value + '，联系人 ' + $('#asName').value + '（' + $('#asPhone').value + '）', false);
+      toast('报修已提交，客服会尽快联系您');
+      goHome();
+    });
+    return;
+  }
+  // 默认：三包服务（三包政策 / 三包期限）
+  openInfo('三包服务', `<div class="tab-pills"><button class="mall-cat on" data-sb="三包政策">三包政策</button><button class="mall-cat" data-sb="三包期限">三包期限</button></div>
+    <div class="card" id="sbBody"></div>`);
+  const renderSb = t => {
+    if(t === '三包政策'){
+      $('#sbBody').innerHTML = `<div style="font-size:15px;font-weight:600;margin-bottom:8px">摩托车三包服务政策</div>
+        <p style="font-size:13px;color:#555;line-height:24px">按照国家《部分商品修理更换退货责任规定》及摩托车三包相关法规执行。三包有效期内，符合三包规定的产品质量问题，由服务网点免费提供修理服务。</p>
+        <div style="font-size:13px;color:#888;line-height:22px;margin-top:10px">以下情况不属于免费三包范围：未按规定保养造成损坏、自行改装或使用非原厂配件造成损坏、事故或人为操作不当造成损坏、所购车辆属试验/处理品或用于竞技比赛等。具体以随车三包手册为准。</div>`;
+    } else {
+      $('#sbBody').innerHTML = `<div style="font-size:15px;font-weight:600;margin-bottom:8px">主要部件三包期限参考</div>` + [['发动机总成','1 年或 6000 公里（以先到者为准）'],['车架 / 方向柱','1 年'],['前叉减震 / 后减震器','6 个月'],['化油器 / 电喷系统','6 个月–1 年'],['蓄电池 / 电器件','3–6 个月'],['易损件（轮胎、链条、刹车片等）','按三包手册规定执行']].map(r=>`<div class="spec"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+    }
+  };
+  renderSb('三包政策');
+  $$('[data-sb]').forEach(b=>b.addEventListener('click',()=>{ $$('[data-sb]').forEach(x=>x.classList.remove('on')); b.classList.add('on'); renderSb(b.dataset.sb); }));
+}
+function openClub(){
+  openInfo('SOR 骑士俱乐部', `<div class="card" style="text-align:center"><img src="${SLIDES[0].img}" style="width:100%;border-radius:8px;margin-bottom:12px"><div class="dname">加入 SOR 骑士俱乐部</div><div class="ddesc" style="margin-top:8px;text-align:left">与同城摩友一起骑行、交流安驾技巧、参与俱乐部专属活动。</div></div>
+    <div class="card"><div style="font-size:15px;font-weight:600;margin-bottom:12px">会员报名</div>
+      <div class="field"><label>姓名</label><input id="clName" placeholder="请输入姓名"></div>
+      <div class="field"><label>手机号</label><input id="clPhone" placeholder="请输入手机号"></div>
+      <button class="btn primary full" id="clJoin">立即报名</button>
+    </div>`);
+  $('#clJoin').addEventListener('click',()=>{
+    if(!$('#clName').value.trim()){ toast('请输入姓名'); return; }
+    if(!/^1\d{10}$/.test($('#clPhone').value.trim())){ toast('请输入正确的手机号码'); return; }
+    addChat('俱乐部报名：' + $('#clName').value + '（' + $('#clPhone').value + '）', false);
+    toast('报名成功');
+    goHome();
+  });
+}
+function openSmartRide(){
+  openInfo('智能骑行服务', `
+    <div class="card"><div style="font-size:16px;font-weight:600;margin-bottom:6px">智能车控</div><div style="font-size:12px;color:#888;margin-bottom:10px">共同驰骋，开启全新的智能化骑行</div>
+      <div class="feat-tags">${['车辆定位','电子围栏','鸣笛寻车','远程解锁','骑行轨迹','压弯记录'].map(x=>`<span>${x}</span>`).join('')}</div>
+    </div>
+    <div class="card"><div style="font-size:16px;font-weight:600;margin-bottom:6px">安全监控</div><div style="font-size:12px;color:#888;margin-bottom:10px">实时监测车辆状态，故障预警、安全提醒，全方位守护您的骑行安全。紧急时刻，智能求救。</div>
+      <div class="feat-tags">${['车辆体检','摔车告警','疲劳驾驶告警','超速告警','震动告警','低电压告警'].map(x=>`<span>${x}</span>`).join('')}</div>
+    </div>
+    <div class="card"><div style="font-size:16px;font-weight:600;margin-bottom:8px">交流体验</div>
+      <div style="font-size:13px;line-height:24px"><b>摩圈</b>：记录骑行生活，分享美好瞬间<br><b>指南</b>：机车保养、改装攻略，随时随地学<br><b>骑行组队</b>：位置实时共享，探索城市角落，结交同城摩友</div>
+      <button class="btn primary full" id="srClub" style="margin-top:12px">加入骑士俱乐部交流</button>
+    </div>`);
+  $('#srClub').addEventListener('click',openClub);
+}
+function openFinance(){
+  openInfo('金融服务', `<div class="tab-pills"><button class="mall-cat on" data-fin="0">金融服务</button><button class="mall-cat" data-fin="1">盗抢保障服务</button></div>
+    <div class="card" id="finWrap"></div>`);
+  const renderFin = k => {
+    if(k === 0){
+      $('#finWrap').innerHTML = `<div style="font-size:15px;font-weight:600;margin-bottom:10px">分期购车方案测算</div>
+        <div class="field"><label>车辆价格（元）</label><input id="fnPrice" type="number" value="${currentProduct && currentProduct.price ? currentProduct.price : 12800}"></div>
+        <div class="field"><label>分期金额（元，选填默认扣除首付）</label><input id="fnLoan" type="number" placeholder="请输入分期金额"></div>
+        <div class="field"><label>首付比例</label><select id="fnDown" style="width:100%;height:40px;border:1px solid #e5e5e5;border-radius:6px;padding:0 10px"><option value="20">20%</option><option value="30" selected>30%</option><option value="50">50%</option></select></div>
+        <div class="field"><label>期限</label><select id="fnMonths" style="width:100%;height:40px;border:1px solid #e5e5e5;border-radius:6px;padding:0 10px"><option value="12">12 期</option><option value="24">24 期</option><option value="36">36 期</option></select></div>
+        <div class="field"><label>姓名</label><input id="fnName" placeholder="请输入姓名"></div>
+        <div class="field"><label>手机号</label><input id="fnPhone" placeholder="请输入手机号"></div>
+        <div id="fnCalc" style="font-size:13px;line-height:24px;background:#f5faf7;border-radius:6px;padding:10px;margin-bottom:12px"></div>
+        <button class="btn primary full" id="fnSubmit">提交金融咨询</button>`;
+      const calc = () => {
+        const p = Number($('#fnPrice').value) || 0, d = Number($('#fnDown').value) || 30, m = Number($('#fnMonths').value) || 12;
+        const loan = Number($('#fnLoan').value) || Math.round(p*(1-d/100));
+        $('#fnCalc').innerHTML = `首付约 ¥${Math.round(p*d/100).toLocaleString()}　分期本金 ¥${loan.toLocaleString()}<br>参考月供：约 ¥${Math.round(loan/m).toLocaleString()} / 月（共 ${m} 期，具体利率以审批为准）`;
+      };
+      ['fnPrice','fnLoan','fnDown','fnMonths'].forEach(id=>$('#'+id).addEventListener('input',calc));
+      calc();
+      $('#fnSubmit').addEventListener('click',()=>{
+        if(!$('#fnName').value.trim()){ toast('请输入姓名'); return; }
+        if(!/^1\d{10}$/.test($('#fnPhone').value.trim())){ toast('请输入正确的手机号码'); return; }
+        addChat(`金融咨询：${$('#fnName').value}（${$('#fnPhone').value}）咨询分期方案`, false);
+        toast('已提交，客服将与您联系'); goHome();
+      });
+    } else {
+      $('#finWrap').innerHTML = `<div style="font-size:15px;font-weight:600;margin-bottom:10px">盗抢保障服务</div>
+        <p style="font-size:13px;color:#555;line-height:24px">为爱车提供盗抢风险保障，降低车辆被盗抢带来的经济损失。具体保障范围、保额与保费请咨询客服获取专属方案。</p>
+        <button class="btn primary full" id="insBtn" style="margin-top:14px">咨询盗抢保障</button>`;
+      $('#insBtn').addEventListener('click',()=>{ addChat('我想咨询盗抢保障服务', true); openService(); });
+    }
+  };
+  renderFin(0);
+  $$('[data-fin]').forEach(b=>b.addEventListener('click',()=>{ $$('[data-fin]').forEach(x=>x.classList.remove('on')); b.classList.add('on'); renderFin(Number(b.dataset.fin)); }));
+}
+function openNews(){
+  openInfo('新闻资讯', `<div class="tab-pills">${['资讯中心','保养手册','保养视频'].map((t,i)=>`<button class="mall-cat ${i===0?'on':''}" data-nt="${t}">${t}</button>`).join('')}</div><div id="newsListWrap"></div>`);
+  const renderList = tab => {
+    const list = NEWS_LIST.filter(n=>n.tag===tab);
+    $('#newsListWrap').innerHTML = list.length ? list.map(n=>`<div class="card nitem" data-t="${esc(n.title)}" style="cursor:pointer;display:flex;gap:10px">
+      <img src="${n.tag==='资讯中心'?SLIDES[0].img:PRODUCTS[0].img}" style="width:86px;height:64px;object-fit:cover;border-radius:6px;flex:none">
+      <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:500;line-height:20px">${esc(n.title)}</div><div style="font-size:12px;color:#999;margin-top:8px">${n.date}</div></div></div>`).join('') : '<div class="empty">暂无更多</div>';
+    $$('.nitem').forEach(el=>el.addEventListener('click',()=>{
+      const item = NEWS_LIST.find(x=>x.title===el.dataset.t);
+      openInfo('资讯详情', `<div class="card"><div style="font-size:17px;font-weight:600;line-height:26px">${esc(item.title)}</div><div style="font-size:12px;color:#999;margin:8px 0 14px">${item.date}　${item.tag}</div><img src="${SLIDES[0].img}" style="width:100%;border-radius:8px;margin-bottom:12px"><p style="font-size:14px;color:#444;line-height:24px">${esc(item.body)}</p></div>`);
+    }));
+  };
+  renderList('资讯中心');
+  $$('[data-nt]').forEach(b=>b.addEventListener('click',()=>{ $$('[data-nt]').forEach(x=>x.classList.remove('on')); b.classList.add('on'); renderList(b.dataset.nt); }));
+}
+function openLeague(){
+  openInfo('授权加盟', `<div class="card"><p style="font-size:13px;color:#555;line-height:22px;margin-bottom:12px">诚邀认同品牌理念、具备摩托车销售或培训服务能力的伙伴加入合作网络。</p>
+    <div class="field"><label>姓名</label><input id="lgName" placeholder="请输入姓名"></div>
+    <div class="field"><label>电话号码</label><input id="lgPhone" placeholder="请输入电话号码"></div>
+    <div class="field"><label>所在省市区县</label><input id="lgArea" placeholder="请输入省 / 市 / 区县"></div>
+    <div class="field"><label>合作意向说明</label><input id="lgNote" placeholder="选填"></div>
+    <button class="btn primary full" id="lgSubmit">提交加盟申请</button></div>`);
+  $('#lgSubmit').addEventListener('click',()=>{
+    if(!$('#lgName').value.trim()){ toast('请输入姓名'); return; }
+    if(!/^1\d{10}$/.test($('#lgPhone').value.trim())){ toast('请输入正确的电话号码'); return; }
+    addChat('授权加盟申请：' + $('#lgName').value + '，' + $('#lgPhone').value + '，地区：' + $('#lgArea').value, false);
+    toast('提交成功'); goHome();
+  });
+}
+function openBrandPage(which){
+  if(which === '公司简介'){
+    openInfo('公司简介', `<div class="card"><img src="${SLIDES[5].img}" style="width:100%;border-radius:8px;margin-bottom:12px"><div class="dname">品牌与驾校实力</div><div class="ddesc" style="margin-top:10px">宗申摩托创始于 1982 年，深耕摩托车行业四十余年，拥有自建供应链体系与绿色制造工厂，产品涵盖跨骑、踏板、巡航及潮玩系列等多个车系。</div><div class="ddesc" style="margin-top:8px">SOR 骑士俱乐部联合专业驾培团队，提供摩托车 D 照培训、安全驾驶训练、摩托车租赁与车友骑行服务。</div></div>`);
+  } else if(which === '荣誉'){
+    openInfo('荣誉', `<div class="card">${[['五星服务 · 名列行业前列','服务体系完善，用户口碑良好'],['顾客满意度行业前列','长期坚持以用户为本的服务理念'],['摩托车美誉度 / 忠诚度行业领先','四十余年品牌积淀与品质保障'],['性价比行业领先','自建供应链体系带来更高产品价值']].map(x=>`<div style="padding:10px 0;border-bottom:1px solid #f3f3f3"><div style="font-size:14px;font-weight:600">${x[0]}</div><div style="font-size:12px;color:#888;margin-top:4px">${x[1]}</div></div>`).join('')}</div>`);
+  } else if(which === '联系我们'){
+    openInfo('联系我们', `<div class="card"><div class="dname">联系官方客服</div><div style="font-size:14px;line-height:28px;margin-top:10px">服务热线：400-700-3088</div><div style="font-size:12px;color:#888;line-height:22px;margin-top:4px">微信公众号 / 抖音 / 小红书 均可搜索品牌官方账号获取最新资讯。</div><button class="btn primary full" id="ctBtn" style="margin-top:14px">在线联系客服</button></div>`);
+    $('#ctBtn').addEventListener('click',openService);
   }
 }
-if(/MicroMessenger/i.test(navigator.userAgent) || location.search.indexOf('wx=1') >= 0){ document.body.classList.add('in-wechat'); }
-startAuto();
-if(location.hash==='#testdrive'){ show('TestDrive','租车 · 买二手车',true,'testdrive'); }
+
+/* ================= 菜单 ================= */
+function openMenu(){ $('#menu').classList.add('open'); }
+function closeMenu(){ $('#menu').classList.remove('open'); }
+$('#menuBtn').addEventListener('click',openMenu);
+$('#menuClose').addEventListener('click',closeMenu);
+$$('.m-toggle').forEach(el=>el.addEventListener('click',()=>{
+  const sub = $('#' + el.dataset.sub);
+  if(!sub) return;
+  const open = sub.style.display !== 'none';
+  sub.style.display = open ? 'none' : 'block';
+  el.querySelector('.sign').textContent = open ? '+' : '−';
+}));
+$$('[data-mact]').forEach(el=>el.addEventListener('click',()=>{
+  const a = el.dataset.mact;
+  closeMenu();
+  if(a === 'home'){ goHome(); }
+  else if(a === 'series'){ openModelList('车系'); }
+  else if(a === 'disp'){ openModelList('排量'); }
+  else if(a === 'mall'){ renderMall(); go('Mall', '在线商城', 'home'); }
+  else if(a === 'club'){ openClub(); }
+  else if(a === 'smart'){ openSmartRide(); }
+  else if(a === 'sanjiao'){ openSpecialService('三包服务'); }
+  else if(a === 'special'){ openSpecialService('特色服务'); }
+  else if(a === 'warranty'){ openSpecialService('延保服务'); }
+  else if(a === 'upkeep'){ openSpecialService('爱车保养'); }
+  else if(a === 'parts'){ openSpecialService('配件查询'); }
+  else if(a === 'stations'){ openSpecialService('摩旅驿站'); }
+  else if(a === 'onlinefix'){ openSpecialService('在线保修'); }
+  else if(a === 'about'){ openBrandPage('公司简介'); }
+  else if(a === 'honor'){ openBrandPage('荣誉'); }
+  else if(a === 'news'){ openNews(); }
+  else if(a === 'contact'){ openBrandPage('联系我们'); }
+  else if(a === 'league'){ openLeague(); }
+  else if(a === 'cart'){ renderCart(); go('Cart', '购物车', 'home'); }
+  else if(a === 'orders'){ orderFilter='全部'; renderOrders(); go('Orders', '我的订单', 'home'); }
+  else if(a === 'profile'){ renderProfile(); go('Profile', '个人中心', 'home'); }
+  else if(a === 'service'){ openService(); }
+  else if(a === 'login'){ if(loggedIn){ renderProfile(); go('Profile','个人中心','home'); } else openLogin(); }
+}));
+
+/* 底部与页面固定按钮 */
+$$('.tabbar button').forEach(b=>b.addEventListener('click',()=>{
+  navStack.length = 0;
+  if(b.dataset.tab === 'home') goHome();
+  else showView('TestDrive', '租车 · 买二手车', 'testdrive');
+}));
+$('#mallSearch').addEventListener('input', e=>{ mallKw = e.target.value.trim(); renderMall(); });
+$('#mallToCart').addEventListener('click',()=>{ renderCart(); go('Cart','购物车','home'); });
+$('#cartAll').addEventListener('change', e=>{ cart.forEach(c=>c.checked = e.target.checked); renderCart(); });
+$('#cartCheckout').addEventListener('click',()=>{
+  const sel = cart.filter(c=>c.checked);
+  if(!sel.length){ toast('请先选择要结算的商品'); return; }
+  goCheckout(sel.map(c=>({name:c.name, price:c.price, qty:c.qty, img:c.img, key:c.key})), true);
+});
+
+function init(){
+  if(/MicroMessenger/i.test(navigator.userAgent) || location.search.indexOf('wx=1') >= 0) document.body.classList.add('in-wechat');
+  renderHome();
+  renderTestDrive();
+  initCarouselTouch();
+  startAuto();
+  updateCartBadge();
+  if(location.hash === '#testdrive') showView('TestDrive', '租车 · 买二手车', 'testdrive');
+  if(location.hash === '#mall'){ renderMall(); showView('Mall', '在线商城', 'home'); }
+}
+init();
+
 </script>
 </body>
 </html>
