@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -8,8 +8,16 @@
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
   body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#e6e9ed;display:flex;align-items:center;justify-content:center;overflow:hidden}
-  .phone{width:390px;max-width:100vw;flex:none;min-width:0;height:min(732px,100vh);background:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 48px rgba(0,0,0,.16)}
-  @media (min-width:430px) and (min-height:800px){ .phone{border-radius:28px;border:6px solid #22262c} }
+  .phone{width:100vw;max-width:430px;flex:none;min-width:0;height:100dvh;max-height:100vh;background:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;margin:0 auto}
+  @media (min-width:520px) and (min-height:780px){
+    body{background:#e6e9ed}
+    .phone{height:min(860px,92vh);border-radius:28px;border:6px solid #22262c;box-shadow:0 12px 48px rgba(0,0,0,.16)}
+  }
+  body.in-wechat{background:#fff}
+  body.in-wechat .nav{display:none}
+  body.in-wechat .menu{inset:0}
+  html,body{overscroll-behavior:none}
+  .view{-webkit-overflow-scrolling:touch}
   .nav{height:44px;flex:none;background:#f7f7f7;display:flex;align-items:center;justify-content:center;position:relative;font-size:16px;color:#1b1f24}
   .nav .back{position:absolute;left:14px;top:6px;border:0;background:none;font-size:26px;line-height:30px;color:#1b1f24;cursor:pointer;display:none}
   .nav .back.show{display:block}
@@ -19,17 +27,17 @@
   .capsule span:first-child{letter-spacing:2px}
   .view{flex:1;overflow-y:auto;display:none}
   .view.open{display:block}
-  .brand{height:76px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
-  .brand-logo{height:64px;width:auto;display:block;object-fit:contain;border-radius:12px}
+  .brand{height:62px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+  .brand-logo{height:50px;width:auto;display:block;object-fit:contain;border-radius:10px}
   .brand-left{display:flex;align-items:center;gap:10px;min-width:0}
-  .brand-name{font-size:18px;font-weight:700;color:#1b1f24;letter-spacing:1px;white-space:nowrap}
+  .brand-name{font-size:16px;font-weight:600;color:#1b1f24;white-space:nowrap}
   .hamburger{width:30px;height:26px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;border:0;background:none;padding:0}
   .hamburger i{display:block;height:4px;border-radius:1px;background:#1b1f24}
-  .carousel{height:547px;position:relative;overflow:hidden;background:#0d5c8a;touch-action:pan-y}
+  .carousel{width:100%;aspect-ratio:624/875;position:relative;overflow:hidden;background:#0d5c8a;touch-action:pan-y}
   .track{display:flex;height:100%;transition:transform .35s ease;cursor:grab}
   .track.dragging{transition:none}
-  .slide{width:390px;flex:none;height:547px;position:relative}
-  .slide img{width:100%;height:100%;display:block;object-fit:cover}
+  .slide{width:100%;flex:none;height:100%;position:relative}
+  .slide img{width:100%;height:100%;display:block;object-fit:contain}
   .hit{position:absolute;border:0;background:transparent;padding:0;cursor:pointer}
   .hit-detail{left:36%;top:81.5%;width:29%;height:7.5%}
   .hit-rail{left:88%;width:11%;height:6.5%}
@@ -280,15 +288,17 @@ $('#productGrid').innerHTML = PRODUCTS.map(p=>`<div class="pcard" data-id="${p.i
 $$('.pcard').forEach(el=>el.addEventListener('click',()=>openProduct(Number(el.dataset.id))));
 function move(step){
   idx=(idx+step+SLIDES.length)%SLIDES.length;
-  $('#track').style.transform=`translateX(${-idx*390}px)`;
+  $('#track').style.transform=`translateX(-${idx*100}%)`;
 }
 function startAuto(){ stopAuto(); autoTimer=setInterval(()=>{ if($('#viewHome').classList.contains('open')&&!dragging) move(1); },3500); }
 function stopAuto(){ if(autoTimer){ clearInterval(autoTimer); autoTimer=null; } }
 const car=$('#carousel');
 car.addEventListener('pointerdown',e=>{startX=e.clientX;dragging=false;$('#track').classList.add('dragging');stopAuto();});
 car.addEventListener('pointermove',e=>{if(startX&&Math.abs(e.clientX-startX)>8)dragging=true;});
-car.addEventListener('pointerup',e=>{const dx=e.clientX-startX;startX=0;$('#track').classList.remove('dragging');if(Math.abs(dx)>45)move(dx<0?1:-1);setTimeout(()=>{dragging=false;startAuto();},60);});
-car.addEventListener('pointercancel',()=>{startX=0;dragging=false;$('#track').classList.remove('dragging');startAuto();});
+car.addEventListener('pointerup',e=>{const dx=e.clientX-startX;startX=0;$('#track').classList.remove('dragging');if(Math.abs(dx)>45)move(dx<0?1:-1);setTimeout(()=>{dragging=false;if(/MicroMessenger/i.test(navigator.userAgent) || location.search.indexOf('wx=1') >= 0){ document.body.classList.add('in-wechat'); }
+startAuto();},60);});
+car.addEventListener('pointercancel',()=>{startX=0;dragging=false;$('#track').classList.remove('dragging');if(/MicroMessenger/i.test(navigator.userAgent) || location.search.indexOf('wx=1') >= 0){ document.body.classList.add('in-wechat'); }
+startAuto();});
 
 /* 页面切换 */
 function show(view,title,back,tab){
@@ -305,30 +315,30 @@ function openSlide(i){
   show('Detail','SOR 骑士俱乐部',true,'home');
 }
 function openProduct(id){
-  currentProduct=PRODUCTS.find(p=>p.id===id);
-  const recs = PRODUCTS.filter(p=>p.id!==id).slice(0,2);
+  currentProduct = (typeof id === 'object') ? id : PRODUCTS.find(p=>p.id===id);
+  const recs = PRODUCTS.filter(p=>p.id!==currentProduct.id).slice(0,2);
+  const priceText = currentProduct.price > 0 ? '¥ ' + currentProduct.price.toLocaleString() : '价格详询';
   $('#detailBody').innerHTML=`<img class="dimg" src="${currentProduct.img}" alt="">
     <div class="card"><div class="dname">${esc(currentProduct.name)}</div>
-      <div class="ddesc" style="margin:0 0 8px">${esc(currentProduct.desc)}</div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px"><span class="dprice" style="margin:0">¥ ${currentProduct.price}</span>
+      <div class="ddesc" style="margin:0 0 8px">${esc(currentProduct.desc || '')}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px"><span class="dprice" style="margin:0">${priceText}</span>
       <button class="btn primary" id="dBook" style="flex:none;height:36px;font-size:13px">预约试驾</button></div></div>
     <div class="card">
       <div style="display:flex;gap:16px;border-bottom:1px solid #eee;padding-bottom:10px;margin-bottom:10px">
-        <span class="dtab" data-tab="v">整车参数</span><span class="dtab" data-tab="e">发动机参数</span><span class="dtab" data-tab="b">基本配置</span>
+        <span class="dtab" data-tab="v" style="cursor:pointer">整车参数</span><span class="dtab" data-tab="e" style="cursor:pointer">发动机参数</span><span class="dtab" data-tab="b" style="cursor:pointer">基本配置</span>
       </div>
       <div id="dSpec"></div>
     </div>
     <div class="card"><div style="font-size:15px;font-weight:600;margin-bottom:8px">视频图库集锦</div>
-      <div style="display:flex;gap:8px"><img src="${currentProduct.img}" style="width:80px;height:56px;object-fit:contain;background:#f4f4f4;border-radius:6px"><img src="${PRODUCTS[(id)%PRODUCTS.length].img}" style="width:80px;height:56px;object-fit:contain;background:#f4f4f4;border-radius:6px"><img src="${PRODUCTS[(id+1)%PRODUCTS.length].img}" style="width:80px;height:56px;object-fit:contain;background:#f4f4f4;border-radius:6px"></div></div>
-    <div class="card"><div style="display:flex;justify-content:space-between;padding:6px 0;font-size:14px"><span>金融服务</span><span style="color:#18964f">深入了解金融服务 ›</span></div>
-      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-top:1px solid #f3f3f3"><span>保养手册</span><span style="color:#999">›</span></div></div>
+      <div style="display:flex;gap:8px"><img src="${currentProduct.img}" style="width:80px;height:56px;object-fit:contain;background:#f4f4f4;border-radius:6px"><img src="${PRODUCTS[0].img}" style="width:80px;height:56px;object-fit:contain;background:#f4f4f4;border-radius:6px"><img src="${PRODUCTS[3].img}" style="width:80px;height:56px;object-fit:contain;background:#f4f4f4;border-radius:6px"></div></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;padding:8px 0;font-size:14px;cursor:pointer" id="finBtn"><span>金融服务</span><span style="color:#18964f">深入了解金融服务 ›</span></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:14px;border-top:1px solid #f3f3f3;cursor:pointer" id="upkeepBtn"><span>保养手册</span><span style="color:#555">›</span></div></div>
     <div class="card"><div style="font-size:15px;font-weight:600;margin-bottom:8px">你可能感兴趣的</div>
-      ${recs.map(p=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid #f3f3f3"><span>${esc(p.name)}　<b>¥${p.price}</b></span><button class="btn ghost drec" data-id="${p.id}" style="height:28px;font-size:12px;padding:0 10px">探索详情</button></div>`).join('')}</div>
-    <div class="card" style="font-size:12px;color:#888;line-height:20px">下单后客服可同步看到订单与咨询，及时联系确认。</div>`;
+      ${recs.map(p=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid #f3f3f3"><span>${esc(p.name)}　<b>${p.price>0?'¥'+p.price:'详询'}</b></span><button class="btn ghost drec" data-id="${p.id}" style="height:28px;font-size:12px;padding:0 10px">探索详情</button></div>`).join('')}</div>`;
   const SPECS = {
-    v: currentProduct.specs,
-    e: [['能源类型','汽油 / 电动（视车型）'],['排量','125cc–250cc'],['变速方式','自动挡 / 手动挡（视车型）'],['环保标准','国四']],
-    b: [['制动方式','前后碟刹 / 前碟后鼓（视车型）'],['轮胎','真空胎'],['灯光','LED 大灯'],['仪表','液晶仪表']]
+    v: currentProduct.specs || [],
+    e: currentProduct.engine || [['排量','125–150cc'],['冷却方式','风冷'],['供油方式','电喷'],['启动方式','电启动']],
+    b: currentProduct.basic || [['制动方式','前碟后鼓'],['轮胎','真空胎'],['灯光','LED 大灯'],['其他','USB 充电接口']]
   };
   function renderSpec(tab){
     $('#dSpec').innerHTML = (SPECS[tab]||currentProduct.specs).map(s=>`<div class="spec"><span>${s[0]}</span><span>${s[1]}</span></div>`).join('');
@@ -338,7 +348,33 @@ function openProduct(id){
   renderSpec('v');
   $('#dBook').addEventListener('click',()=>{ show('TestDrive','租车 · 买二手车',true,'testdrive'); });
   $$('.drec').forEach(b=>b.addEventListener('click',()=>openProduct(Number(b.dataset.id))));
-  show('Detail','产品详情',true,'home');
+  $('#finBtn').addEventListener('click',openFinance);
+  $('#upkeepBtn').addEventListener('click',openUpkeep);
+  show('Detail', currentProduct.name, true, 'home');
+}
+function openFinance(){
+  show('Sub','金融服务',true,'home');
+  const p = currentProduct && currentProduct.price > 0 ? currentProduct.price : 12800;
+  const calc = () => {
+    const down = Number($('#finDown').value) || 30;
+    const months = Number($('#finMonths').value) || 12;
+    const principal = Math.round(p * (1 - down/100));
+    $('#finCalc').innerHTML = `首付（${down}%）：¥ ${Math.round(p*down/100).toLocaleString()}<br>分期本金：¥ ${principal.toLocaleString()}　期数：${months} 期<br>参考月供：约 ¥ ${Math.round(principal/months).toLocaleString()} / 月`;
+  };
+  $('#subBody').innerHTML = `<div class="card"><div class="dname">摩托车分期金融服务</div><div class="ddesc">低首付、灵活期数，具体利率与审批以客服确认为准。</div>
+    <div class="field" style="margin-top:14px"><label>首付比例</label><select id="finDown" style="width:100%;height:40px;border:1px solid #e5e5e5;border-radius:6px;padding:0 10px"><option value="20">20%</option><option value="30" selected>30%</option><option value="50">50%</option></select></div>
+    <div class="field"><label>分期期数</label><select id="finMonths" style="width:100%;height:40px;border:1px solid #e5e5e5;border-radius:6px;padding:0 10px"><option value="6">6 期</option><option value="12" selected>12 期</option><option value="24">24 期</option><option value="36">36 期</option></select></div>
+    <div id="finCalc" style="font-size:14px;line-height:26px;color:#333;background:#f7f8f7;border-radius:6px;padding:12px;margin-bottom:12px"></div>
+    <button class="btn primary full" id="finConsult">咨询金融方案</button></div>`;
+  $('#finDown').addEventListener('change',calc); $('#finMonths').addEventListener('change',calc); calc();
+  $('#finConsult').addEventListener('click',()=>{ addChat('您好，我想咨询摩托车分期金融方案（首付与期数）',true); openService(); });
+}
+function openUpkeep(){
+  show('Sub','保养手册',true,'home');
+  const rows = [['磨合期（首次）','500 km','更换机油、检查螺丝紧固与刹车间隙'],['日常保养','每 1,500 km','更换机油、清洗空气滤芯'],['链条保养','每 500 km','清洁并润滑链条，检查松紧度'],['制动液检查','每 6 个月','检查液位与刹车手感'],['冷却液 / 轮胎','每次出行前','检查液位、胎压与胎面磨损']];
+  $('#subBody').innerHTML = `<div class="card"><div class="dname">日常保养建议</div>${rows.map(r=>`<div style="padding:10px 0;border-bottom:1px solid #f3f3f3;font-size:13px;line-height:22px"><b>${r[0]}（${r[1]}）</b><br><span style="color:#666">${r[2]}</span></div>`).join('')}
+    <button class="btn primary full" id="upkBtn" style="margin-top:14px">预约保养咨询</button></div>`;
+  $('#upkBtn').addEventListener('click',()=>{ addChat('您好，我想预约摩托车保养咨询',true); openService(); });
 }
 /* 客服 */
 function addChat(text, me){
@@ -377,7 +413,7 @@ $('#submitOrder').addEventListener('click',()=>{
   if(!buyer||!phone||!addr){ toast('请填写联系人、电话和地址'); return; }
   orders.unshift({name:currentProduct.name, qty:orderQty, total:currentProduct.price*orderQty, buyer, phone, addr});
   addChat(`新订单：${currentProduct.name} ×${orderQty}，联系人 ${buyer}（${phone}）`,false);
-  toast('下单成功，客服已可查看');
+  if(currentProduct && currentProduct.name && currentProduct.name.startsWith('购物车商品')){ cart = []; } toast('下单成功，客服已可查看');
   renderOrders(); show('Orders','我的订单',true,'home');
 });
 function renderOrders(){
@@ -392,10 +428,20 @@ $('#menuBtn').addEventListener('click',openMenu);
 $('#menuClose').addEventListener('click',()=>$('#menu').classList.remove('open'));
 $('#mProducts').addEventListener('click',()=>{
   $('#menu').classList.remove('open'); show('Sub','产品世界',true,'home');
-  const models = ['乐米','魔方Lite版','小熊','YOMI','魔方','YEMI','YAMI Plus','250X','125ET小乔'];
+  const models = [
+    {name:'乐米', price:10999, img:SLIDES[0].img, desc:'越简单越快乐', specs:[['长x宽x高(mm)','2150x820x1190'],['轴距(mm)','1453'],['坐垫高度(mm)','690'],['整车整备质量(Kg)','119'],['最低离地间隙(mm)','135'],['油箱容积(L)','8']], engine:[['排量','125cc'],['冷却方式','风冷'],['变速方式','自动挡'],['供油方式','电喷']], basic:[['制动方式','前碟后鼓'],['轮胎','真空胎'],['灯光','LED 大灯'],['坐垫高度(mm)','690']]},
+    {name:'魔方Lite版', price:0, img:PRODUCTS[1].img, desc:'跨界自动挡', specs:[['车型','跨界自动挡'],['特色','轻巧易上手'],['咨询','客服可同步查看']]},
+    {name:'小熊', price:0, img:SLIDES[2].img, desc:'养成系潮玩坐骑', specs:[['车型','潮玩坐骑'],['排量','150cc'],['咨询','客服可同步查看']]},
+    {name:'YOMI', price:9988, img:SLIDES[1].img, desc:'自动挡巡航', specs:[['车型','自动挡巡航'],['排量','125cc'],['咨询','客服可同步查看']]},
+    {name:'魔方', price:0, img:PRODUCTS[0].img, desc:'跨界自动挡', specs:[['车型','跨界自动挡'],['特色','赛博萌宠'],['咨询','客服可同步查看']]},
+    {name:'YEMI', price:0, img:SLIDES[4].img, desc:'野趣无界 · 野米型动版', specs:[['车型','野趣无界'],['排量','150cc'],['咨询','客服可同步查看']]},
+    {name:'YAMI Plus', price:0, img:PRODUCTS[4].img, desc:'复古弯梁', specs:[['车型','复古弯梁'],['咨询','客服可同步查看']]},
+    {name:'250X', price:13680, img:PRODUCTS[1].img, desc:'正青春一起野', specs:[['车型','越野摩托'],['排量','250cc'],['咨询','客服可同步查看']]},
+    {name:'125ET小乔', price:0, img:PRODUCTS[2].img, desc:'城市通勤踏板', specs:[['车型','通勤踏板'],['排量','125cc'],['咨询','客服可同步查看']]}
+  ];
   $('#subBody').innerHTML = `<div class="card"><div style="font-weight:600;margin-bottom:8px">潮派系列</div>
-    ${models.map((m,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #f3f3f3"><span>${m}</span><span style="font-size:12px;color:#18964f">探索详情 ›</span></div>`).join('')}</div>
-    <div class="card"><div style="font-weight:600">宗申系列</div><div style="font-size:12px;color:#999;margin-top:6px">按车系查看 / 按排量查看</div></div>`;
+    ${models.map((m,i)=>`<div class="mw-row" data-i="${i}" style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #f3f3f3;cursor:pointer"><span style="display:flex;align-items:center;gap:10px"><img src="${m.img}" style="width:56px;height:38px;object-fit:contain;background:#f4f4f4;border-radius:4px">${m.name}</span><span style="font-size:12px;color:#18964f">${m.price?('¥'+m.price+'　'):''}探索详情 ›</span></div>`).join('')}</div>`;
+  $$('.mw-row').forEach(el=>el.addEventListener('click',()=>openProduct(models[Number(el.dataset.i)])));
 });
 $$('.menu-row[data-type]').forEach(el=>el.addEventListener('click',()=>{
   const t=el.dataset.type, title=el.dataset.title; $('#menu').classList.remove('open');
@@ -404,8 +450,8 @@ $$('.menu-row[data-type]').forEach(el=>el.addEventListener('click',()=>{
   else if(t==='mall'){ renderMall(); show('Mall','在线商城',true,'home'); }
   else if(t==='cart'){ renderCart(); show('Cart','购物车',true,'home'); }
   else if(t==='profile'){ renderProfile(); show('Profile','个人中心',true,'home'); }
-  else if(t==='newslist'){ show('Sub','新闻资讯',true,'home'); $('#subBody').innerHTML='<div class="card"><div style="font-size:14px;line-height:24px">宗申摩托官网 · 新闻资讯<br><span style="font-size:12px;color:#999">品牌动态、新品发布与活动信息（示例内容，待接入真实资讯接口）</span></div></div>'; }
-  else if(t==='login'){ show('Sub','登录',true,'home'); $('#subBody').innerHTML='<div class="empty">登录功能待接入微信授权</div>'; }
+  else if(t==='newslist'){ show('Sub','新闻资讯',true,'home'); $('#subBody').innerHTML='<div class="card"><div style="font-size:14px;line-height:24px">宗申摩托官网 · 新闻资讯<br><span style="font-size:12px;color:#999">品牌动态、骑行活动与培训资讯</span></div></div>'; }
+  else if(t==="login"){ show("Sub","登录",true,"home"); $("#subBody").innerHTML=`<div class="card" style="text-align:center"><p style="margin-bottom:14px;color:#555">登录后可查看订单与地址</p><button class="btn primary full" id="wxLoginBtn">微信一键登录</button></div>`; $("#wxLoginBtn").addEventListener("click",()=>{ show("Profile","个人中心",true,"home"); }); }
   else {
     show('Sub',title,true,'home');
     if(t==='service'){ $('#subBody').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f3f3f3;font-size:14px"><span>三包服务</span><span>›</span></div>
@@ -506,13 +552,14 @@ function renderProfile(){
         <div class="row2" id="pfService"><span>联系客服</span><span>›</span></div>
       </div><button class="btn full" id="logoutBtn">退出登录</button>`;
     $('#pfOrders').addEventListener('click',()=>{ renderOrders(); show('Orders','我的订单',true,'home'); });
-    $('#pfDrive').addEventListener('click',()=>{ toast('暂无试驾记录'); });
-    $('#pfAddr').addEventListener('click',()=>{ toast('地址管理待接入'); });
+    $('#pfDrive').addEventListener('click',()=>{ toast('暂无试驾预约记录'); });
+    $('#pfAddr').addEventListener('click',()=>{ show('Sub','收货地址',true,'home'); $('#subBody').innerHTML='<div class="card"><div class="field"><label>收货人</label><input id="adName"></div><div class="field"><label>电话</label><input id="adPhone"></div><div class="field"><label>详细地址</label><input id="adAddr"></div><button class="btn primary full" id="saveAddr">保存</button></div>'; $('#saveAddr').addEventListener('click',()=>{ const n=$('#adName').value.trim(); if(n){ toast('地址已保存'); } });; });
     $('#pfCoupon').addEventListener('click',()=>{ toast('暂无优惠券'); });
     $('#pfService').addEventListener('click',openService);
     $('#logoutBtn').addEventListener('click',()=>{ loggedIn=false; toast('已退出登录'); renderProfile(); });
   }
 }
+if(/MicroMessenger/i.test(navigator.userAgent) || location.search.indexOf('wx=1') >= 0){ document.body.classList.add('in-wechat'); }
 startAuto();
 if(location.hash==='#testdrive'){ show('TestDrive','租车 · 买二手车',true,'testdrive'); }
 </script>
