@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SOR 骑士俱乐部 · 智泽星辉驾校</title>
+<title>SOR 骑士俱乐部</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
@@ -135,8 +135,8 @@
   <div class="view open" id="viewHome">
     <div class="brand">
       <div class="brand-left">
-        <img class="brand-logo" src="miniprogram/assets/sor-logo-with-text.png" alt="SOR 智泽星辉驾校">
-        <span class="brand-name">智泽星辉驾校</span>
+        <img class="brand-logo" src="miniprogram/assets/sor-logo-with-text.png" alt="SOR 骑士俱乐部">
+        <span class="brand-name">SOR 骑士俱乐部</span>
       </div>
       <button class="hamburger" id="menuBtn" aria-label="菜单"><i></i><i></i><i></i></button>
     </div>
@@ -209,12 +209,12 @@
     <div class="menu-head">
       <div class="brand-left">
         <img class="brand-logo" src="miniprogram/assets/sor-logo-with-text.png" alt="SOR">
-        <span class="brand-name">智泽星辉驾校</span>
+        <span class="brand-name">SOR 骑士俱乐部</span>
       </div>
       <button class="menu-close" id="menuClose">×</button>
     </div>
     <div class="menu-row" id="mProducts">产品展示 <span>+</span></div>
-    <div class="menu-row" data-title="智泽星辉驾校" data-type="school">智泽星辉驾校</div>
+    <div class="menu-row" data-title="SOR 骑士俱乐部" data-type="club">SOR 骑士俱乐部</div>
     <div class="menu-row" data-title="SOR 骑士俱乐部" data-type="club">SOR 骑士俱乐部</div>
     <div class="menu-row" data-title="售后服务" data-type="service">售后服务 <span>+</span></div>
     <div class="menu-row" data-title="品牌动态" data-type="news">品牌动态 <span>+</span></div>
@@ -347,7 +347,7 @@ function addChat(text, me){
   box.appendChild(d); box.scrollTop=box.scrollHeight;
 }
 function openService(){
-  if(!chatStarted){ chatStarted=true; addChat('您好，欢迎咨询智泽星辉驾校 · SOR 骑士俱乐部！报名、租车、产品下单都可以在这里咨询，客服可同步看到您的消息与订单。',false); }
+  if(!chatStarted){ chatStarted=true; addChat('您好，欢迎咨询SOR 骑士俱乐部！报名、租车、产品下单都可以在这里咨询，客服可同步看到您的消息与订单。',false); }
   show('Service','客服',true,'home');
 }
 $('#chatSend').addEventListener('click',()=>{
